@@ -1,0 +1,38 @@
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+
+# Planos Terraform
+tfplan
+*.tfplan
+
+# Logs de falhas
+crash.log
+crash.*.log
+
+# Variáveis de ambiente
+.env
+.env.*
+*.env
+*.env.*
+
+# Credenciais locais
+.aws/
+*.pem
+*.key
+
+# Editores e arquivos temporários
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+
+# Preservar arquivos de exemplo
+!*.example
+
+# Preservar lockfile do Terraform
+!.terraform.lock.hcl
