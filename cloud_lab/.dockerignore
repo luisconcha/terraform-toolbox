@@ -1,0 +1,6 @@
+# exclui todos os arquivos do contexto de build
+**
+
+# permite somente os artefatos necessários ao build
+!Dockerfile
+!.dockerignore
