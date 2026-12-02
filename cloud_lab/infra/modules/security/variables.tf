@@ -17,9 +17,9 @@ variable "alb_port" {
 
   validation {
     condition = (
-        var.alb_port >= 1 &&
-        var.alb_port <= 65535 &&
-        floor(var.alb_port) == var.alb_port
+      var.alb_port >= 1 &&
+      var.alb_port <= 65535 &&
+      floor(var.alb_port) == var.alb_port
     )
     error_message = "A porta do ALB deve ser um numero inteiro entre 1 e 65535"
   }

@@ -17,7 +17,7 @@ resource "aws_vpc" "main" {
 resource "aws_subnet" "public" {
   for_each = {
     for index, cidr in var.var.public_subnet_cidrs :
-    cidr => var.var.availability_zones[index] 
+    cidr => var.var.availability_zones[index]
   }
 
   vpc_id                  = aws_vpc.main.id
@@ -32,12 +32,12 @@ resource "aws_subnet" "public" {
 
 #--- internet gateway
 resource "aws_internet_gateway" "main" {
-    vpc_id = aws_vpc.main.id
+  vpc_id = aws_vpc.main.id
 
-    tags = {
-      Name = "${var.name_prefix}-igw"
-    }
-  
+  tags = {
+    Name = "${var.name_prefix}-igw"
+  }
+
 }
 
 #--- tabela de rotas publicas

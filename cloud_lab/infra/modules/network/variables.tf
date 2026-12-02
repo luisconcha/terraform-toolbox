@@ -10,7 +10,7 @@ variable "vpc_cidr" {
   nullable    = false
 
   validation {
-    condition = can(cidrnetmask(var.vpc_cidr))
+    condition     = can(cidrnetmask(var.vpc_cidr))
     error_message = "O CIDR da VPC deve ser um bloco IPv4 válido"
   }
 }
