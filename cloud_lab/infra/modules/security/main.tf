@@ -9,6 +9,17 @@ resource "aws_security_group" "alb" {
   }
 }
 
+# security Group do ECS
+resource "aws_security_group" "ecs" {
+  name        = "${var.name_prefix}-sg-ecs"
+  description = "Controla o acesso aos containers ECS"
+  vpc_id      = var.vpc_id
+
+  tags = {
+    Name = "${var.name_prefix}-sg-ecs"
+  }
+}
+
 # ALB: entrada HTTP
 resource "aws_vpc_security_group_ingress_rule" "alb_http" {
   security_group_id = aws_security_group.alb.id

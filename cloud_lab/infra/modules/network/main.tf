@@ -16,8 +16,8 @@ resource "aws_vpc" "main" {
 # Uma subnet é considerada pública por possuir uma rota direta para um Internet Gateway, e não pela atribuição automática de IP público
 resource "aws_subnet" "public" {
   for_each = {
-    for index, cidr in var.var.public_subnet_cidrs :
-    cidr => var.var.availability_zones[index]
+    for index, cidr in var.public_subnet_cidrs :
+    cidr => var.availability_zones[index]
   }
 
   vpc_id                  = aws_vpc.main.id
