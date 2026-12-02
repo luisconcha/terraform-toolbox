@@ -5,7 +5,7 @@ variable "name_prefix" {
 }
 
 variable "vpc_id" {
-  description = "Identificador VPC onde o Segurity Groups serão criados"
+  description = "Identificador VPC onde os Segurity Groups serão criados"
   type        = string
   nullable    = false
 }
