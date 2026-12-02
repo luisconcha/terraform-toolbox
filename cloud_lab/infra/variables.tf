@@ -123,6 +123,13 @@ variable "health_check_path" {
 #---------------------------------------------
 #  configuração do ECS Fargate
 #---------------------------------------------
+variable "init_container_image" {
+  description = "Imagem Docker utilizada pelo container auxiliar AWS CLI"
+  type        = string
+  default     = "public.ecr.aws/aws-cli/aws-cli:2.27.41"
+  nullable    = false
+}
+
 variable "container_name" {
   description = "Nome do container da aplicacao"
   type        = string
