@@ -15,4 +15,8 @@ locals {
   bucket_name        = "${local.name_prefix}-${local.account_id}-${var.aws_region}"
   config_object_key  = "config/vars.env"
   config_source_file = "${path.root}/../config/vars.env"
+
+  # configuração dos artefatos web
+  web_source_dir    = "${path.root}/../web"
+  web_object_prefix = "web/"
 }
