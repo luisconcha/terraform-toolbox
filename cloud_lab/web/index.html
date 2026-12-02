@@ -1,0 +1,1257 @@
+<!doctype html>
+<html lang="pt-BR" data-bs-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Cloud Lab - Laboratório de Terraform, Infrastructure as Code e arquitetura AWS."
+    />
+    <meta name="author" content="Luis Alberto Concha Curay" />
+    <title>Cloud Lab | From Code to Cloud</title>
+
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+      defer
+    ></script>
+    <script src="js/main.js" defer></script>
+  </head>
+
+  <body
+    data-bs-spy="scroll"
+    data-bs-target="#sidebar-nav"
+    data-bs-root-margin="0px 0px -70%"
+  >
+    <a
+      class="visually-hidden-focusable position-fixed top-0 start-0 m-3 btn btn-accent z-3"
+      href="#main-content"
+    >
+      Ir para o conteúdo
+    </a>
+
+    <!-- Header -->
+    <header class="navbar sticky-top bg-surface border-bottom px-3 px-md-4">
+      <div class="container-fluid max-layout px-0">
+        <div class="d-flex align-items-center gap-3">
+          <a
+            class="navbar-brand fw-bold d-flex align-items-center gap-2 m-0"
+            href="#overview"
+          >
+            <span class="text-accent fs-3 lh-1">◈</span>
+            <span>Cloud Lab</span>
+          </a>
+          <span class="text-body-secondary small d-none d-lg-inline"
+            >Infrastructure as Code | AWS</span
+          >
+        </div>
+
+        <div class="d-flex align-items-center gap-3">
+          <nav class="d-none d-md-flex gap-3" aria-label="Links profissionais">
+            <a
+              class="link-secondary text-decoration-none small"
+              href="https://github.com/luisconcha/"
+              target="_blank"
+              rel="noopener noreferrer"
+              >GitHub</a
+            >
+            <a
+              class="link-secondary text-decoration-none small"
+              href="https://www.linkedin.com/in/luis-alberto-concha-curay/"
+              target="_blank"
+              rel="noopener noreferrer"
+              >LinkedIn</a
+            >
+          </nav>
+
+          <button
+            id="theme-toggle"
+            class="btn btn-outline-secondary btn-sm"
+            type="button"
+            aria-label="Ativar tema claro"
+          >
+            ☀ Light
+          </button>
+
+          <button
+            class="btn btn-outline-secondary btn-sm d-md-none"
+            type="button"
+            data-bs-toggle="offcanvas"
+            data-bs-target="#sidebarMenu"
+            aria-controls="sidebarMenu"
+            aria-label="Menu de navegação"
+          >
+            ☰
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Layout Principal -->
+    <div class="container-fluid max-layout">
+      <div class="row">
+        <!-- Sidebar Categorizada -->
+        <aside class="col-md-3 col-lg-2 p-0 border-end bg-surface">
+          <div
+            class="offcanvas-md offcanvas-start sidebar-sticky bg-surface"
+            tabindex="-1"
+            id="sidebarMenu"
+            aria-labelledby="sidebarLabel"
+          >
+            <div class="offcanvas-header border-bottom">
+              <h2
+                class="offcanvas-title fs-6 text-uppercase text-body-secondary"
+                id="sidebarLabel"
+              >
+                Cloud Lab
+              </h2>
+              <button
+                type="button"
+                class="btn-close"
+                data-bs-dismiss="offcanvas"
+                data-bs-target="#sidebarMenu"
+                aria-label="Fechar"
+              ></button>
+            </div>
+
+            <div class="offcanvas-body flex-column p-3">
+              <div class="mb-3">
+                <input
+                  type="search"
+                  id="content-search"
+                  class="form-control form-control-sm"
+                  placeholder="Buscar conteúdo..."
+                  aria-label="Buscar conteúdo na documentação"
+                />
+                <small
+                  id="search-status"
+                  class="text-body-secondary d-block mt-1"
+                  role="status"
+                  aria-live="polite"
+                ></small>
+              </div>
+
+              <nav
+                id="sidebar-nav"
+                class="nav nav-pills flex-column gap-1"
+                aria-label="Navegação principal"
+              >
+                <span class="nav-category">Visão Geral</span>
+                <a class="nav-link py-1 px-2" href="#overview">Overview</a>
+                <a class="nav-link py-1 px-2" href="#stack">Technology Stack</a>
+                <a class="nav-link py-1 px-2" href="#decisions"
+                  >Architecture Decisions</a
+                >
+
+                <span class="nav-category mt-3">Arquitetura</span>
+                <a class="nav-link py-1 px-2" href="#architecture"
+                  >AWS Architecture</a
+                >
+                <a class="nav-link py-1 px-2" href="#modules"
+                  >Terraform Modules</a
+                >
+                <a class="nav-link py-1 px-2" href="#dependencies"
+                  >Dependency Graph</a
+                >
+
+                <span class="nav-category mt-3">Operação (Runbook)</span>
+                <a class="nav-link py-1 px-2" href="#structure"
+                  >Project Structure</a
+                >
+                <a class="nav-link py-1 px-2" href="#operations"
+                  >Setup &amp; Deployment</a
+                >
+                <a class="nav-link py-1 px-2" href="#configuration"
+                  >Configuration</a
+                >
+                <a class="nav-link py-1 px-2" href="#validation">Validation</a>
+
+                <span class="nav-category mt-3">Governança</span>
+                <a class="nav-link py-1 px-2" href="#troubleshooting"
+                  >Troubleshooting</a
+                >
+                <a class="nav-link py-1 px-2" href="#security"
+                  >Security &amp; FinOps</a
+                >
+                <a class="nav-link py-1 px-2" href="#teardown">Teardown</a>
+              </nav>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Conteúdo -->
+        <main id="main-content" class="col-md-9 col-lg-10 px-4 px-lg-5 py-4">
+          <!-- Hero -->
+          <section id="overview" class="py-4 py-lg-5 border-bottom">
+            <p
+              class="text-accent fw-bold text-uppercase small tracking-wide mb-2"
+            >
+              Infrastructure as Code | AWS Cloud
+            </p>
+            <h1 class="display-2 fw-bold mb-1">Cloud Lab</h1>
+            <p class="fs-2 fw-semibold text-accent mb-1">From Code to Cloud.</p>
+            <p class="fs-5 text-body-secondary mb-4">Learn. Build. Deploy.</p>
+
+            <div class="col-lg-9">
+              <p>
+                Laboratório prático de Engenharia de Dados e Cloud Computing,
+                desenvolvido para explorar o provisionamento automatizado, a
+                modularização e o gerenciamento de infraestrutura como código.
+              </p>
+              <p>
+                Aplicação estática projetada para execução no Amazon ECS
+                Fargate, desacoplando infraestrutura (Terraform),
+                runtime(Docker/Nginx) e entrega de artefatos (Amazon S3).
+              </p>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 my-4">
+              <span class="badge border badge-tf">Terraform</span>
+              <span class="badge border badge-aws">AWS</span>
+              <span class="badge border badge-docker">Docker</span>
+              <span class="badge border badge-nginx">Nginx</span>
+              <span class="badge border text-body">HTML5</span>
+              <span class="badge border text-body">Bootstrap 5</span>
+              <span class="badge border text-body">JavaScript</span>
+            </div>
+
+            <div class="d-flex align-items-center gap-3 flex-wrap">
+              <a href="#architecture" class="btn btn-accent fw-semibold"
+                >Explorar arquitetura</a
+              >
+              <a href="#operations" class="btn btn-outline-accent fw-semibold"
+                >Runbook de Deploy</a
+              >
+              <span class="text-warning small ms-md-2"
+                >● Status: projeto em desenvolvimento</span
+              >
+            </div>
+          </section>
+
+          <!-- Stack -->
+          <section id="stack" class="py-5 border-bottom">
+            <h2 class="mb-2">Technology Stack</h2>
+            <p class="text-body-secondary mb-4">
+              Tecnologias utilizadas na construção, empacotamento e execução do
+              laboratório.
+            </p>
+
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-3">
+              <div class="col">
+                <article
+                  class="card h-100 bg-surface border-top border-3 border-tf"
+                >
+                  <div class="card-body">
+                    <h3 class="h5 card-title">Terraform</h3>
+                    <p class="card-text text-body-secondary small">
+                      Provisionamento declarativo, modularização e gerenciamento
+                      de estado da infraestrutura.
+                    </p>
+                    <a
+                      href="https://developer.hashicorp.com/terraform"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="small"
+                      >Documentação oficial</a
+                    >
+                  </div>
+                </article>
+              </div>
+              <div class="col">
+                <article
+                  class="card h-100 bg-surface border-top border-3 border-aws"
+                >
+                  <div class="card-body">
+                    <h3 class="h5 card-title">Amazon Web Services</h3>
+                    <p class="card-text text-body-secondary small">
+                      VPC, ALB, ECS Fargate, S3, IAM e CloudWatch Logs na região
+                      <code>us-east-2</code>.
+                    </p>
+                    <a
+                      href="https://docs.aws.amazon.com/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="small"
+                      >Documentação oficial</a
+                    >
+                  </div>
+                </article>
+              </div>
+              <div class="col">
+                <article
+                  class="card h-100 bg-surface border-top border-3 border-docker"
+                >
+                  <div class="card-body">
+                    <h3 class="h5 card-title">Docker</h3>
+                    <p class="card-text text-body-secondary small">
+                      Ambiente de desenvolvimento isolado com Terraform CLI e
+                      AWS CLI pré-configurados.
+                    </p>
+                    <a
+                      href="https://docs.docker.com/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="small"
+                      >Documentação oficial</a
+                    >
+                  </div>
+                </article>
+              </div>
+              <div class="col">
+                <article
+                  class="card h-100 bg-surface border-top border-3 border-nginx"
+                >
+                  <div class="card-body">
+                    <h3 class="h5 card-title">Nginx</h3>
+                    <p class="card-text text-body-secondary small">
+                      Servidor HTTP leve (<code>nginx:1.28-alpine</code>) para
+                      entrega dos artefatos estáticos.
+                    </p>
+                    <a
+                      href="https://nginx.org/en/docs/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="small"
+                      >Documentação oficial</a
+                    >
+                  </div>
+                </article>
+              </div>
+              <div class="col">
+                <article
+                  class="card h-100 bg-surface border-top border-3 border-tf"
+                >
+                  <div class="card-body">
+                    <h3 class="h5 card-title">Web Standards</h3>
+                    <p class="card-text text-body-secondary small">
+                      HTML5 semântico, Bootstrap 5.3, JavaScript Vanilla e
+                      diagrama SVG interativo.
+                    </p>
+                  </div>
+                </article>
+              </div>
+              <div class="col">
+                <article
+                  class="card h-100 bg-surface border-top border-3 border-tf"
+                >
+                  <div class="card-body">
+                    <h3 class="h5 card-title">Git &amp; IaC Workflow</h3>
+                    <p class="card-text text-body-secondary small">
+                      Versionamento declarativo com planos imutáveis
+                      (<code>tfplan</code>) e rastreabilidade.
+                    </p>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </section>
+
+          <!-- Architecture Decisions (ADRs) -->
+          <section id="decisions" class="py-5 border-bottom">
+            <h2 class="mb-2">Architecture Decisions (ADRs)</h2>
+            <p class="text-body-secondary mb-4">
+              Principais escolhas técnicas e trade-offs adotados para equilibrar
+              segurança, desacoplamento e custo.
+            </p>
+
+            <div class="row row-cols-1 row-cols-md-2 g-3">
+              <div class="col">
+                <div class="card h-100 bg-surface">
+                  <div class="card-body">
+                    <span class="badge bg-accent-soft text-accent mb-2"
+                      >ADR-01 - Desacoplamento</span
+                    >
+                    <h3 class="h6">
+                      Init Container (AWS CLI) + Volume Compartilhado
+                    </h3>
+                    <p class="small text-body-secondary mb-0">
+                      Em vez de embutir o HTML na imagem Docker, o Terraform
+                      envia os arquivos para um bucket S3 privado e um container
+                      auxiliar sincroniza o volume antes do Nginx subir.
+                      Atualiza o conteúdo sem rebuild de imagem.
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div class="col">
+                <div class="card h-100 bg-surface">
+                  <div class="card-body">
+                    <span class="badge bg-accent-soft text-accent mb-2"
+                      >ADR-02 -FinOps</span
+                    >
+                    <h3 class="h6">Subnets Públicas sem NAT Gateway</h3>
+                    <p class="small text-body-secondary mb-0">
+                      A task Fargate utiliza IP público efêmero para puxar
+                      imagens e artefatos S3, eliminando o custo fixo de
+                      ~$32/mês de um NAT Gateway. O acesso de entrada permanece
+                      bloqueado ao Security Group do ALB.
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div class="col">
+                <div class="card h-100 bg-surface">
+                  <div class="card-body">
+                    <span class="badge bg-accent-soft text-accent mb-2"
+                      >ADR-03 - Segurança IAM</span
+                    >
+                    <h3 class="h6">
+                      Separação entre Execution Role e Task Role
+                    </h3>
+                    <p class="small text-body-secondary mb-0">
+                      A <em>Execution Role</em> autoriza apenas o agente ECS a
+                      baixar imagens e gravar logs no CloudWatch, enquanto a
+                      <em>Task Role</em> concede leitura restrita ao prefixo
+                      específico no S3.
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div class="col">
+                <div class="card h-100 bg-surface">
+                  <div class="card-body">
+                    <span class="badge bg-accent-soft text-accent mb-2"
+                      >ADR-04 - Modularidade</span
+                    >
+                    <h3 class="h6">7 Módulos Independentes via Outputs</h3>
+                    <p class="small text-body-secondary mb-0">
+                      Cada domínio (rede, segurança, storage, IAM, logs, ALB e
+                      ECS) possui ciclo de vida isolado e se comunica
+                      exclusivamente via <code>outputs</code>, facilitando reuso
+                      e testes parciais.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <h3 class="h5 mt-4 mb-2">Contrato de entrada (Exemplo HCL)</h3>
+            <pre>
+                <code>
+variable "aws_region" {
+    description = "Região AWS utilizada no provisionamento"
+    type        = string
+    default     = "us-east-2"
+    nullable    = false
+}
+                </code>
+            </pre>
+          </section>
+
+          <!-- Arquitetura -->
+          <section id="architecture" class="py-5 border-bottom">
+            <h2 class="mb-2">AWS Architecture</h2>
+            <p class="text-body-secondary">
+              Topologia provisionada pelo root module com fronteiras claras
+              entre borda pública e camada de execução.
+            </p>
+
+            <div class="row row-cols-2 row-cols-lg-4 g-3 my-4">
+              <div class="col">
+                <div class="card bg-surface p-3">
+                  <strong class="fs-3 text-accent">7 </strong>
+                  <span class="small text-body-secondary"
+                    >Módulos Terraform
+                  </span>
+                </div>
+              </div>
+              <div class="col">
+                <div class="card bg-surface p-3">
+                  <strong class="fs-3 text-accent">2 </strong>
+                  <span class="small text-body-secondary">
+                    Subnets públicas (AZs)
+                  </span>
+                </div>
+              </div>
+              <div class="col">
+                <div class="card bg-surface p-3">
+                  <strong class="fs-3 text-accent">1</strong>
+                  <span class="small text-body-secondary">
+                    Task Fargate (0.25 vCPU)
+                  </span>
+                </div>
+              </div>
+              <div class="col">
+                <div class="card bg-surface p-3">
+                  <strong class="fs-3 text-accent">us-east-2</strong>
+                  <span class="small text-body-secondary">
+                    Região padrão (Ohio)
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <h3 class="h5 mt-4">Fluxo de tráfego HTTP</h3>
+            <ol
+              class="flow-diagram list-unstyled d-flex flex-column flex-md-row align-items-stretch gap-4 p-3 rounded border bg-surface my-3"
+            >
+              <li>Navegador</li>
+              <li>Application Load Balancer</li>
+              <li>Target Group</li>
+              <li>ECS Fargate</li>
+              <li>Nginx (Porta 80)</li>
+            </ol>
+            <p class="small text-body-secondary">
+              O ALB recebe requisições HTTP na porta 80 e encaminha aos targets
+              saudáveis. O Security Group da task aceita tráfego exclusivamente
+              originado do Security Group do ALB.
+            </p>
+
+            <h3 class="h5 mt-4">Fluxo de entrega dos artefatos</h3>
+            <ol
+              class="flow-diagram list-unstyled d-flex flex-column flex-md-row align-items-stretch gap-4 p-3 rounded border bg-surface my-3"
+            >
+              <li>Repositório Git</li>
+              <li>Terraform (S3 Object)</li>
+              <li>Bucket S3 Privado</li>
+              <li>Init Container AWS CLI</li>
+              <li>Volume Compartilhado</li>
+              <li>Container Nginx</li>
+            </ol>
+            <p class="small text-body-secondary mb-0">
+              O container Nginx possui dependência explícita (<code
+                >condition = COMPLETE</code
+              >) em relação ao container auxiliar AWS CLI, garantindo que o
+              servidor HTTP só inicie após o download completo dos arquivos.
+            </p>
+          </section>
+
+          <!-- Módulos -->
+          <section id="modules" class="py-5 border-bottom">
+            <h2 class="mb-4">Terraform Modules</h2>
+            <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+              <div class="col">
+                <article
+                  class="card h-100 bg-surface border-start border-3 border-tf"
+                  id="module-network"
+                >
+                  <div class="card-body">
+                    <h3 class="h5">01. Network</h3>
+                    <p class="small text-body-secondary mb-0">
+                      VPC (<code>10.0.0.0/16</code>), 2 subnets públicas em AZs
+                      distintas, Internet Gateway e tabelas de rotas.
+                    </p>
+                  </div>
+                </article>
+              </div>
+              <div class="col">
+                <article
+                  class="card h-100 bg-surface border-start border-3 border-tf"
+                  id="module-security"
+                >
+                  <div class="card-body">
+                    <h3 class="h5">02. Security</h3>
+                    <p class="small text-body-secondary mb-0">
+                      Security Groups encadeados: ALB aberto na porta 80 e ECS
+                      restrito ao SG do Load Balancer.
+                    </p>
+                  </div>
+                </article>
+              </div>
+              <div class="col">
+                <article
+                  class="card h-100 bg-surface border-start border-3 border-tf"
+                  id="module-storage"
+                >
+                  <div class="card-body">
+                    <h3 class="h5">03. Storage</h3>
+                    <p class="small text-body-secondary mb-0">
+                      Bucket S3 privado com <em>Public Access Block</em> ativado
+                      e upload automatizado dos artefatos web.
+                    </p>
+                  </div>
+                </article>
+              </div>
+              <div class="col">
+                <article
+                  class="card h-100 bg-surface border-start border-3 border-tf"
+                  id="module-iam"
+                >
+                  <div class="card-body">
+                    <h3 class="h5">04. IAM</h3>
+                    <p class="small text-body-secondary mb-0">
+                      Policies de menor privilégio separando responsabilidades
+                      de <em>Execution Role</em> e <em>Task Role</em>.
+                    </p>
+                  </div>
+                </article>
+              </div>
+              <div class="col">
+                <article
+                  class="card h-100 bg-surface border-start border-3 border-tf"
+                  id="module-logging"
+                >
+                  <div class="card-body">
+                    <h3 class="h5">05. Logging</h3>
+                    <p class="small text-body-secondary mb-0">
+                      CloudWatch Log Group dedicado com retenção configurável
+                      (padrão de 7 dias) para observabilidade.
+                    </p>
+                  </div>
+                </article>
+              </div>
+              <div class="col">
+                <article
+                  class="card h-100 bg-surface border-start border-3 border-tf"
+                  id="module-alb"
+                >
+                  <div class="card-body">
+                    <h3 class="h5">06. ALB</h3>
+                    <p class="small text-body-secondary mb-0">
+                      Application Load Balancer, Listener HTTP:80 e Target Group
+                      com health check na raiz (<code>/</code>).
+                    </p>
+                  </div>
+                </article>
+              </div>
+              <div class="col">
+                <article
+                  class="card h-100 bg-surface border-start border-3 border-tf"
+                  id="module-ecs"
+                >
+                  <div class="card-body">
+                    <h3 class="h5">07. ECS</h3>
+                    <p class="small text-body-secondary mb-0">
+                      Cluster ECS, Task Definition multi-container (AWS CLI +
+                      Nginx) e Service Fargate.
+                    </p>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </section>
+
+          <!-- Dependências -->
+          <section id="dependencies" class="py-5 border-bottom">
+            <h2 class="mb-2">Dependency Graph</h2>
+            <p class="text-body-secondary">
+              Clique ou navegue via teclado nos nós abaixo para inspecionar o
+              contrato de cada módulo.
+            </p>
+
+            <figure class="my-4">
+              <div class="p-3 rounded border bg-surface overflow-x-auto">
+                <svg
+                  id="dependency-graph"
+                  class="dependency-graph w-100"
+                  viewBox="0 0 800 420"
+                  role="group"
+                  aria-label="Grafo interativo dos sete módulos Terraform"
+                >
+                  <defs>
+                    <marker
+                      id="arrow"
+                      markerWidth="8"
+                      markerHeight="8"
+                      refX="7"
+                      refY="4"
+                      orient="auto"
+                    >
+                      <path d="M0 0 L8 4 L0 8 Z" class="graph-arrow" />
+                    </marker>
+                  </defs>
+
+                  <g class="graph-edge" marker-end="url(#arrow)">
+                    <path d="M140 84 V125" />
+                    <path d="M65 57 H25 V250 H65" />
+                    <path d="M25 250 V390 H330" />
+                    <path d="M140 179 V223" />
+                    <path d="M215 152 H270 V370 H330" />
+                    <path d="M400 84 V125" />
+                    <path d="M475 57 H510 V320 H455 V350" />
+                    <path d="M400 179 V350" />
+                    <path d="M660 84 V377 H470" />
+                    <path d="M215 250 H300 V377 H330" />
+                  </g>
+
+                  <g
+                    class="graph-node"
+                    data-module="network"
+                    role="button"
+                    tabindex="0"
+                    aria-label="Módulo Network"
+                    aria-pressed="false"
+                  >
+                    <rect x="65" y="30" width="150" height="54" rx="9" />
+                    <text x="140" y="63">Network</text>
+                  </g>
+                  <g
+                    class="graph-node"
+                    data-module="security"
+                    role="button"
+                    tabindex="0"
+                    aria-label="Módulo Security"
+                    aria-pressed="false"
+                  >
+                    <rect x="65" y="125" width="150" height="54" rx="9" />
+                    <text x="140" y="158">Security</text>
+                  </g>
+                  <g
+                    class="graph-node"
+                    data-module="storage"
+                    role="button"
+                    tabindex="0"
+                    aria-label="Módulo Storage"
+                    aria-pressed="false"
+                  >
+                    <rect x="325" y="30" width="150" height="54" rx="9" />
+                    <text x="400" y="63">Storage</text>
+                  </g>
+                  <g
+                    class="graph-node"
+                    data-module="iam"
+                    role="button"
+                    tabindex="0"
+                    aria-label="Módulo IAM"
+                    aria-pressed="false"
+                  >
+                    <rect x="325" y="125" width="150" height="54" rx="9" />
+                    <text x="400" y="158">IAM</text>
+                  </g>
+                  <g
+                    class="graph-node"
+                    data-module="logging"
+                    role="button"
+                    tabindex="0"
+                    aria-label="Módulo Logging"
+                    aria-pressed="false"
+                  >
+                    <rect x="585" y="30" width="150" height="54" rx="9" />
+                    <text x="660" y="63">Logging</text>
+                  </g>
+                  <g
+                    class="graph-node"
+                    data-module="alb"
+                    role="button"
+                    tabindex="0"
+                    aria-label="Módulo ALB"
+                    aria-pressed="false"
+                  >
+                    <rect x="65" y="223" width="150" height="54" rx="9" />
+                    <text x="140" y="256">ALB</text>
+                  </g>
+                  <g
+                    class="graph-node"
+                    data-module="ecs"
+                    role="button"
+                    tabindex="0"
+                    aria-label="Módulo ECS"
+                    aria-pressed="false"
+                  >
+                    <rect x="330" y="350" width="140" height="54" rx="9" />
+                    <text x="400" y="383">ECS</text>
+                  </g>
+                </svg>
+
+                <div
+                  id="graph-info"
+                  class="p-3 mt-3 rounded bg-body border"
+                  aria-live="polite"
+                >
+                  Selecione um módulo para conhecer suas responsabilidades.
+                </div>
+              </div>
+              <figcaption class="figure-caption mt-2">
+                Grafo conceitual da arquitetura. As setas representam o fluxo de
+                dependências do fornecedor (output) para o consumidor (input).
+              </figcaption>
+            </figure>
+          </section>
+
+          <!-- Estrutura -->
+          <section id="structure" class="py-5 border-bottom">
+            <h2 class="mb-2">Project Structure</h2>
+            <p class="text-body-secondary">
+              Organização de diretórios separando toolchain local, artefatos web
+              e módulos Terraform.
+            </p>
+            <pre><code>cloud_lab/
+├── Dockerfile               # Ambiente isolado (Terraform + AWS CLI)
+├── README.md
+├── runbook.md
+├── config/
+│   └── vars.env.example
+├── web/                     # Artefatos estáticos enviados ao S3
+│   ├── index.html
+│   ├── css/styles.css
+│   ├── js/main.js
+│   └── assets/favicon.svg
+└── infra/                   # Root module &amp; child modules
+    ├── version.tf
+    ├── variables.tf
+    ├── providers.tf
+    ├── data.tf
+    ├── locals.tf
+    ├── main.tf
+    ├── outputs.tf
+    └── modules/
+        ├── network/
+        ├── security/
+        ├── storage/
+        ├── iam/
+        ├── logging/
+        ├── alb/
+        └── ecs/</code></pre>
+          </section>
+
+          <!-- Setup & Deployment (abas) -->
+          <section id="operations" class="py-5 border-bottom">
+            <h2 class="mb-2">Setup &amp; Deployment</h2>
+            <p class="text-body-secondary mb-4">
+              Fluxo operacional completo: preparação do ambiente Docker,
+              autenticação AWS e provisionamento Terraform.
+            </p>
+
+            <ul class="nav nav-tabs" id="opsTabs" role="tablist">
+              <li class="nav-item" role="presentation">
+                <button
+                  class="nav-link active"
+                  id="tab-docker-btn"
+                  data-bs-toggle="tab"
+                  data-bs-target="#tab-docker"
+                  type="button"
+                  role="tab"
+                  aria-controls="tab-docker"
+                  aria-selected="true"
+                >
+                  1. Ambiente Docker
+                </button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button
+                  class="nav-link"
+                  id="tab-aws-btn"
+                  data-bs-toggle="tab"
+                  data-bs-target="#tab-aws"
+                  type="button"
+                  role="tab"
+                  aria-controls="tab-aws"
+                  aria-selected="false"
+                >
+                  2. Autenticação AWS
+                </button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button
+                  class="nav-link"
+                  id="tab-tf-btn"
+                  data-bs-toggle="tab"
+                  data-bs-target="#tab-tf"
+                  type="button"
+                  role="tab"
+                  aria-controls="tab-tf"
+                  aria-selected="false"
+                >
+                  3. Deploy Terraform
+                </button>
+              </li>
+            </ul>
+
+            <div
+              class="tab-content border border-top-0 rounded-bottom bg-surface p-4"
+              id="opsTabsContent"
+            >
+              <!-- Aba 1: Docker -->
+              <div
+                class="tab-pane fade show active"
+                id="tab-docker"
+                role="tabpanel"
+                aria-labelledby="tab-docker-btn"
+                tabindex="0"
+              >
+                <p class="small text-body-secondary">
+                  Build da imagem de desenvolvimento mapeando UID/GID locais
+                  para evitar problemas de permissão nos arquivos gerados.
+                </p>
+                <pre><code>git clone --branch cloud_lab &lt;URL_DO_REPOSITORIO&gt;
+cd terraform-toolbox/cloud_lab
+
+docker build \
+    --build-arg USER_UID="$(id -u)" \
+    --build-arg USER_GID="$(id -g)" \
+    -t terraform-image:cloud-lab .
+
+docker run -it \
+    --name terraform-cloud-lab \
+    --mount type=bind,source="$(pwd)",target=/workspace \
+    terraform-image:cloud-lab</code></pre>
+              </div>
+
+              <!-- Aba 2: AWS Auth -->
+              <div
+                class="tab-pane fade"
+                id="tab-aws"
+                role="tabpanel"
+                aria-labelledby="tab-aws-btn"
+                tabindex="0"
+              >
+                <p class="small text-body-secondary">
+                  Configure credenciais temporárias dentro do container (nunca
+                  inclua chaves na imagem ou no repositório) e valide a
+                  identidade e região.
+                </p>
+                <pre><code>terraform version
+aws --version
+
+aws sts get-caller-identity
+aws configure list</code></pre>
+              </div>
+
+              <!-- Aba 3: Terraform Deploy -->
+              <div
+                class="tab-pane fade"
+                id="tab-tf"
+                role="tabpanel"
+                aria-labelledby="tab-tf-btn"
+                tabindex="0"
+              >
+                <p class="small text-body-secondary">
+                  Formatação, validação estática, geração de plano imutável e
+                  aplicação dos recursos na AWS.
+                </p>
+                <pre><code>cd /workspace/infra
+
+terraform init
+terraform fmt -check -recursive
+terraform validate
+
+terraform plan -input=false -out=tfplan
+terraform apply tfplan
+
+terraform output -raw application_url</code></pre>
+              </div>
+            </div>
+          </section>
+
+          <!-- Configuration -->
+          <section id="configuration" class="py-5 border-bottom">
+            <h2 class="mb-2">Configuration</h2>
+            <p class="text-body-secondary mb-3">
+              Parâmetros principais expostos em <code>infra/variables.tf</code>.
+            </p>
+
+            <div class="table-responsive border rounded my-3">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-active">
+                  <tr>
+                    <th scope="col" class="text-accent">Parâmetro</th>
+                    <th scope="col" class="text-accent">Default</th>
+                    <th scope="col" class="text-accent">Descrição</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>prefix</code></td>
+                    <td>lacc</td>
+                    <td>Prefixo dos recursos</td>
+                  </tr>
+                  <tr>
+                    <td><code>project_name</code></td>
+                    <td>cloud-lab</td>
+                    <td>Identificação do projeto</td>
+                  </tr>
+                  <tr>
+                    <td><code>environment</code></td>
+                    <td>dev</td>
+                    <td>Ambiente</td>
+                  </tr>
+                  <tr>
+                    <td><code>aws_region</code></td>
+                    <td>us-east-2</td>
+                    <td>Região AWS</td>
+                  </tr>
+                  <tr>
+                    <td><code>vpc_cidr</code></td>
+                    <td>10.0.0.0/16</td>
+                    <td>Bloco CIDR da VPC</td>
+                  </tr>
+                  <tr>
+                    <td><code>public_subnet_cidrs</code></td>
+                    <td>10.0.1.0/24, 10.0.2.0/24</td>
+                    <td>Subnets públicas em 2 AZs</td>
+                  </tr>
+                  <tr>
+                    <td><code>alb_port / container_port</code></td>
+                    <td>80 / 80</td>
+                    <td>Portas HTTP do ALB e Nginx</td>
+                  </tr>
+                  <tr>
+                    <td><code>allowed_ingress_cidr</code></td>
+                    <td>0.0.0.0/0</td>
+                    <td>Acesso público IPv4 ao ALB</td>
+                  </tr>
+                  <tr>
+                    <td><code>log_retention_in_days</code></td>
+                    <td>7</td>
+                    <td>Retenção dos logs CloudWatch</td>
+                  </tr>
+                  <tr>
+                    <td><code>container_image</code></td>
+                    <td>nginx:1.28-alpine</td>
+                    <td>Imagem base do servidor web</td>
+                  </tr>
+                  <tr>
+                    <td><code>task_cpu / task_memory</code></td>
+                    <td>256 / 512</td>
+                    <td>0,25 vCPU e 512 MiB (Fargate)</td>
+                  </tr>
+                  <tr>
+                    <td><code>desired_count</code></td>
+                    <td>1</td>
+                    <td>Quantidade desejada de tasks</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Validation -->
+          <section id="validation" class="py-5 border-bottom">
+            <h2 class="mb-2">Validation</h2>
+            <p class="text-body-secondary">
+              Teste local instantâneo via bind mount antes de provisionar
+              recursos na nuvem.
+            </p>
+
+            <pre><code>docker run --rm -d \
+    --name cloud-lab-web \
+    -p 127.0.0.1:8080:80 \
+    --mount type=bind,source="$(pwd)/web",target=/usr/share/nginx/html,readonly \
+    nginx:1.28-alpine
+
+# Validar em http://localhost:8080 e encerrar:
+docker stop cloud-lab-web</code></pre>
+
+            <h3 class="h5 mt-4 mb-3">Checklist de homologação AWS</h3>
+            <div class="row row-cols-1 row-cols-md-2 g-2 mb-3">
+              <div class="col">
+                <div class="p-2 px-3 rounded border bg-surface small">
+                  -> ECS Service estável e Task em execução
+                </div>
+              </div>
+              <div class="col">
+                <div class="p-2 px-3 rounded border bg-surface small">
+                  -> Target Group saudável (Healthy)
+                </div>
+              </div>
+              <div class="col">
+                <div class="p-2 px-3 rounded border bg-surface small">
+                  -> Download concluído dos artefatos S3
+                </div>
+              </div>
+              <div class="col">
+                <div class="p-2 px-3 rounded border bg-surface small">
+                  -> Resposta HTTP 200 no DNS do ALB
+                </div>
+              </div>
+              <div class="col">
+                <div class="p-2 px-3 rounded border bg-surface small">
+                  -> Logs estruturados no CloudWatch
+                </div>
+              </div>
+              <div class="col">
+                <div class="p-2 px-3 rounded border bg-surface small">
+                  -> Convergência total (<code>terraform plan</code> sem drift)
+                </div>
+              </div>
+            </div>
+
+            <pre
+              class="mb-0"
+            ><code>curl -I "$(terraform output -raw application_url)"
+terraform plan -input=false</code></pre>
+          </section>
+
+          <!-- Troubleshooting (Accordion) -->
+          <section id="troubleshooting" class="py-5 border-bottom">
+            <h2 class="mb-2">Troubleshooting</h2>
+            <p class="text-body-secondary mb-4">
+              Cenários comuns de falha durante o provisionamento e diagnóstico
+              rápido.
+            </p>
+
+            <div class="accordion" id="troubleshootingAccordion">
+              <div class="accordion-item bg-surface">
+                <h3 class="accordion-header">
+                  <button
+                    class="accordion-button bg-surface text-body fw-semibold"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#err-iam"
+                    aria-expanded="true"
+                    aria-controls="err-iam"
+                  >
+                    AccessDenied / Restrições Regionais IAM
+                  </button>
+                </h3>
+                <div
+                  id="err-iam"
+                  class="accordion-collapse collapse show"
+                  data-bs-parent="#troubleshootingAccordion"
+                >
+                  <div class="accordion-body small text-body-secondary">
+                    <p>
+                      Restrições organizacionais ou SCPs podem bloquear chamadas
+                      fora da região autorizada. Ao simular políticas IAM,
+                      inclua explicitamente o contexto regional:
+                    </p>
+                    <pre class="mb-0"><code>aws iam simulate-principal-policy \
+  --policy-source-arn &lt;ROLE_ARN&gt; \
+  --action-names ecs:CreateService \
+  --context-entries ContextKeyName=aws:RequestedRegion,ContextKeyValues=us-east-2,ContextKeyType=string</code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <div class="accordion-item bg-surface">
+                <h3 class="accordion-header">
+                  <button
+                    class="accordion-button collapsed bg-surface text-body fw-semibold"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#err-task"
+                    aria-expanded="false"
+                    aria-controls="err-task"
+                  >
+                    Task ECS não inicia ou encerra imediatamente
+                  </button>
+                </h3>
+                <div
+                  id="err-task"
+                  class="accordion-collapse collapse"
+                  data-bs-parent="#troubleshootingAccordion"
+                >
+                  <div class="accordion-body small text-body-secondary">
+                    <p class="mb-0">
+                      Verifique a aba <em>Stopped reason</em> no console ECS:
+                      falhas de pull de imagem geralmente indicam falta de rota
+                      para o Internet Gateway ou ausência de IP público na
+                      subnet. Falhas no container auxiliar apontam para
+                      permissão <code>s3:GetObject</code> na Task Role.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="accordion-item bg-surface">
+                <h3 class="accordion-header">
+                  <button
+                    class="accordion-button collapsed bg-surface text-body fw-semibold"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#err-alb"
+                    aria-expanded="false"
+                    aria-controls="err-alb"
+                  >
+                    Target Group Unhealthy (Falha de Health Check)
+                  </button>
+                </h3>
+                <div
+                  id="err-alb"
+                  class="accordion-collapse collapse"
+                  data-bs-parent="#troubleshootingAccordion"
+                >
+                  <div class="accordion-body small text-body-secondary">
+                    <p class="mb-0">
+                      Confirme se o Security Group da task permite entrada na
+                      porta 80 vinda do Security Group do ALB e se o init
+                      container concluiu o download do
+                      <code>index.html</code> antes do timeout inicial do Target
+                      Group.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Security & FinOps -->
+          <section id="security" class="py-5 border-bottom">
+            <h2 class="mb-2">Security &amp; FinOps</h2>
+            <p class="text-body-secondary mb-4">
+              Controles de segurança aplicados em recursos AWS.
+            </p>
+
+            <div class="row row-cols-1 row-cols-lg-2 g-4">
+              <div class="col">
+                <h3 class="h5">Postura de Segurança</h3>
+                <ul class="small text-body-secondary">
+                  <li>
+                    Bucket S3 privado com bloqueio total de acesso público.
+                  </li>
+                  <li>
+                    Separação estrita entre <em>Task Role</em> e
+                    <em>Execution Role</em>.
+                  </li>
+                  <li>
+                    Tráfego de entrada da aplicação isolado via Security Group
+                    do ALB.
+                  </li>
+                  <li>
+                    Credenciais fora de código-fonte, variáveis e imagens
+                    Docker.
+                  </li>
+                  <li>
+                    Uso de HTTP:80 restrito a conteúdo estático público sem
+                    dados sensíveis (em produção, recomenda-se ACM + HTTPS:443).
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </section>
+
+          <!-- Teardown -->
+          <section id="teardown" class="py-5 border-bottom">
+            <h2 class="mb-2">Teardown</h2>
+            <p class="text-body-secondary">
+              Destruição controlada da infraestrutura para zerar o consumo após
+              a validação.
+            </p>
+
+            <pre><code>terraform plan -destroy -input=false -out=destroy.tfplan
+terraform apply destroy.tfplan
+terraform state list</code></pre>
+            <p class="small text-body-secondary mb-0">
+              Confirme que nenhum recurso gerenciado permanece no state antes de
+              encerrar o container de trabalho.
+            </p>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer
+      class="bg-surface border-top text-center text-body-secondary py-4 small"
+    >
+      <p class="fw-semibold text-body mb-1">Cloud Lab - From Code to Cloud.</p>
+      <p class="mb-2">Desenvolvido por Luis Alberto Concha Curay</p>
+
+      <nav
+        class="d-flex justify-content-center gap-3 mb-2"
+        aria-label="Links profissionais no rodapé"
+      >
+        <a
+          href="https://github.com/luisconcha/"
+          target="_blank"
+          rel="noopener noreferrer"
+          >GitHub</a
+        >
+        <a
+          href="https://www.linkedin.com/in/luis-alberto-concha-curay/"
+          target="_blank"
+          rel="noopener noreferrer"
+          >LinkedIn</a
+        >
+      </nav>
+
+      <p class="mb-0">Learn. Build. Deploy.</p>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,178 @@
+:root,
+[data-bs-theme="dark"] {
+  --accent: #a78bfa;
+  --accent-soft: rgba(167, 139, 250, 0.12);
+  --surface: #111827;
+  --tf-color: #a78bfa;
+  --aws-color: #fbbf24;
+  --docker-color: #38bdf8;
+  --nginx-color: #34d399;
+  --code-bg: #080e19;
+  --code-text: #a7f3d0;
+  --bs-body-bg: #0b1120;
+}
+
+[data-bs-theme="light"] {
+  --accent: #6d28d9;
+  --accent-soft: rgba(109, 40, 217, 0.08);
+  --surface: #ffffff;
+  --tf-color: #6d28d9;
+  --aws-color: #b45309;
+  --docker-color: #0369a1;
+  --nginx-color: #047857;
+  --code-bg: #eef2f7;
+  --code-text: #065f46;
+  --bs-body-bg: #f8fafc;
+}
+
+html {
+  scroll-padding-top: 84px;
+}
+
+.max-layout {
+  max-width: 1800px;
+}
+
+.bg-surface {
+  background-color: var(--surface) !important;
+}
+
+/* Cores de identidade (Terraform / AWS / Docker / Nginx) */
+.text-accent { color: var(--accent) !important; }
+.bg-accent-soft { background-color: var(--accent-soft); }
+.border-tf { border-color: var(--tf-color) !important; }
+.border-aws { border-color: var(--aws-color) !important; }
+.border-docker { border-color: var(--docker-color) !important; }
+.border-nginx { border-color: var(--nginx-color) !important; }
+
+.badge-tf { color: var(--tf-color); border-color: var(--tf-color) !important; }
+.badge-aws { color: var(--aws-color); border-color: var(--aws-color) !important; }
+.badge-docker { color: var(--docker-color); border-color: var(--docker-color) !important; }
+.badge-nginx { color: var(--nginx-color); border-color: var(--nginx-color) !important; }
+
+.btn-accent {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--bs-body-bg);
+}
+.btn-accent:hover {
+  opacity: 0.88;
+  background-color: var(--accent);
+  color: var(--bs-body-bg);
+}
+
+.btn-outline-accent {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.btn-outline-accent:hover {
+  background-color: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Sidebar & ScrollSpy */
+@media (min-width: 768px) {
+  .sidebar-sticky {
+    position: sticky;
+    top: 58px;
+    height: calc(100vh - 58px);
+    overflow-y: auto;
+  }
+}
+
+.nav-category {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--bs-secondary-color);
+  padding: 0 0.5rem;
+  margin-bottom: 0.15rem;
+}
+
+#sidebar-nav .nav-link {
+  color: var(--bs-secondary-color);
+  font-size: 0.85rem;
+  border-left: 3px solid transparent;
+  border-radius: 0.375rem;
+}
+
+#sidebar-nav .nav-link:hover,
+#sidebar-nav .nav-link.active {
+  background-color: var(--accent-soft);
+  color: var(--accent);
+}
+
+#sidebar-nav .nav-link.active {
+  border-left-color: var(--accent);
+  font-weight: 600;
+}
+
+/* Abas Operacionais */
+.nav-tabs .nav-link {
+  color: var(--bs-secondary-color);
+  font-size: 0.9rem;
+}
+.nav-tabs .nav-link.active {
+  background-color: var(--surface);
+  color: var(--accent);
+  border-bottom-color: var(--surface);
+  font-weight: 600;
+}
+
+/* Diagramas de Fluxo */
+.flow-diagram li {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.8rem;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--aws-color);
+  background-color: var(--bs-body-bg);
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.5rem;
+}
+
+.flow-diagram li:not(:last-child)::after {
+  content: "↓";
+  position: absolute;
+  bottom: -1.35rem;
+  color: var(--bs-secondary-color);
+}
+
+@media (min-width: 768px) {
+  .flow-diagram li:not(:last-child)::after {
+    content: "→";
+    bottom: auto;
+    right: -1.2rem;
+  }
+}
+
+/* Grafo SVG (altura controlada e sem contorno branco de foco) */
+.dependency-graph {
+  min-width: 600px;
+  max-height: 360px;
+}
+.graph-edge { stroke: var(--bs-secondary-color); stroke-width: 1.7; fill: none; }
+.graph-arrow { fill: var(--bs-secondary-color); }
+.graph-node { cursor: pointer; outline: none; }
+.graph-node rect { fill: var(--bs-body-bg); stroke: var(--accent); stroke-width: 1.5; }
+.graph-node text { fill: var(--bs-body-color); font-size: 15px; text-anchor: middle; pointer-events: none; }
+.graph-node:hover rect,
+.graph-node:focus rect,
+.graph-node.selected rect { fill: var(--accent-soft); stroke-width: 3; }
+
+/* Blocos de Código Compactos */
+pre {
+  padding: 0.9rem 4.5rem 0.9rem 1rem;
+  background-color: var(--code-bg);
+  color: var(--code-text);
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.5rem;
+  font-size: 0.825rem;
+  margin-bottom: 1rem;
+}
