@@ -9,7 +9,7 @@ variable "prefix" {
 
   validation {
     condition     = can(regex("^[a-z][a-z0-9]{1,9}$", var.prefix))
-    error_message = "O prefixo deve conter de 2 a 10 caracteres alfanuméricos minúsculos e iniciar com uma letra"
+    error_message = "O prefixo deve conter de 2 a 10 caracteres alfanumericos minusculos e iniciar com uma letra"
   }
 }
 
@@ -21,12 +21,12 @@ variable "project_name" {
 
   validation {
     condition     = can(regex("^[a-z][a-z0-9-]{0,13}[a-z0-9]$", var.project_name))
-    error_message = "O nome do projeto deve conter de 2 a 15 caracteres, iniciar com letra e terminar com um caractere alfanumérico"
+    error_message = "O nome do projeto deve conter de 2 a 15 caracteres, iniciar com letra e terminar com um caractere alfanumerico"
   }
 }
 
 variable "environment" {
-  description = "Ambiente de implantação da infraestrutura"
+  description = "Ambiente de implantacao da infraestrutura"
   type        = string
   default     = "dev"
   nullable    = false
@@ -49,7 +49,7 @@ variable "aws_region" {
 
   validation {
     condition     = length(trimspace(var.aws_region)) > 0
-    error_message = "A região AWS não pode ser vazia"
+    error_message = "A região AWS nao pode ser vazia"
   }
 }
 
@@ -65,7 +65,7 @@ variable "vpc_cidr" {
 }
 
 variable "public_subnet_cidrs" {
-  description = "Blocos CIDR IPv4 das subnets públicas"
+  description = "Blocos CIDR IPv4 das subnets publicas"
   type        = list(string)
   nullable    = false
 
@@ -87,7 +87,7 @@ variable "alb_port" {
 }
 
 variable "container_port" {
-  description = "Porta TCP utilizada pelo container da aplicação"
+  description = "Porta TCP utilizada pelo container da aplicacao"
   type        = number
   default     = 80
   nullable    = false
@@ -104,7 +104,7 @@ variable "allowed_ingress_cidr" {
 #   configuração de logging
 #---------------------------------------------
 variable "log_retention_in_days" {
-  description = "Período de retenção dos logs em dias"
+  description = "Periodo de retencao dos logs em dias"
   type        = number
   default     = 7
   nullable    = false
@@ -114,7 +114,7 @@ variable "log_retention_in_days" {
 #  configuração de Application Load Balancer
 #---------------------------------------------
 variable "health_check_path" {
-  description = "Caminho HTTP utilizado no health check da aplicação"
+  description = "Caminho HTTP utilizado no health check da aplicacao"
   type        = string
   default     = "/"
   nullable    = false
@@ -124,14 +124,14 @@ variable "health_check_path" {
 #  configuração do ECS Fargate
 #---------------------------------------------
 variable "container_name" {
-  description = "Nome do container da aplicação"
+  description = "Nome do container da aplicacao"
   type        = string
   default     = "nginx"
   nullable    = false
 }
 
 variable "container_image" {
-  description = "Imagem Docker utilizada pela aplicação"
+  description = "Imagem Docker utilizada pela aplicacao"
   type        = string
   default     = "nginx:1.28-alpine"
   nullable    = false

@@ -16,7 +16,7 @@ variable "vpc_cidr" {
 }
 
 variable "public_subnet_cidrs" {
-  description = "Blocos CIDR IPv4 das subnets públicas."
+  description = "Blocos CIDR IPv4 das subnets publicas."
   type        = list(string)
   nullable    = false
 
@@ -27,12 +27,12 @@ variable "public_subnet_cidrs" {
         for cidr in var.public_subnet_cidrs : can(cidrnetmask(cidr))
       ])
     )
-    error_message = "Informe pelo menos dois blocos CIDR IPv4 válidos"
+    error_message = "Informe pelo menos dois blocos CIDR IPv4 validos"
   }
 }
 
 variable "availability_zones" {
-  description = "Zonas de disponibilidade utilizadas pelas subnets públicas."
+  description = "Zonas de disponibilidade utilizadas pelas subnets publicas."
   type        = list(string)
   nullable    = false
 
@@ -41,6 +41,6 @@ variable "availability_zones" {
       length(var.availability_zones) == length(var.public_subnet_cidrs) &&
       length(distinct(var.availability_zones)) == length(var.availability_zones)
     )
-    error_message = "Cada subnet pública deve possuir uma zona de disponibilidade distinta."
+    error_message = "Cada subnet publica deve possuir uma zona de disponibilidade distinta."
   }
 }
