@@ -37,37 +37,53 @@
     </a>
 
     <!-- Header -->
-    <header class="navbar sticky-top bg-surface border-bottom px-3 px-md-4">
-      <div class="container-fluid max-layout px-0">
-        <div class="d-flex align-items-center gap-3">
-          <a
-            class="navbar-brand fw-bold d-flex align-items-center gap-2 m-0"
-            href="#overview"
-          >
-            <span class="text-accent fs-3 lh-1">◈</span>
-            <span>Cloud Lab</span>
-          </a>
-          <span class="text-body-secondary small d-none d-lg-inline"
-            >Infrastructure as Code | AWS</span
-          >
-        </div>
+    <header
+      class="navbar sticky-top bg-body-tertiary border-bottom px-3 px-md-4"
+    >
+      <div class="container-fluid max-layout px-0 position-relative">
+        <!-- Marca e autoria -->
+        <a
+          class="navbar-brand fw-bold d-flex align-items-baseline gap-2 m-0"
+          href="#overview"
+        >
+          <span class="text-accent fs-3 lh-1 align-self-center">◈</span>
+          <span>Cloud Lab</span>
 
-        <div class="d-flex align-items-center gap-3">
+          <span
+            class="text-accent fw-normal d-none d-lg-inline"
+            style="font-size: 0.8rem"
+          >
+            by Luis Alberto Concha Curay
+          </span>
+        </a>
+
+        <!-- Identidade técnica centralizada -->
+        <span
+          class="position-absolute start-50 translate-middle-x text-body-secondary fs-5 fw-semibold d-none d-xl-inline"
+        >
+          Infrastructure as Code
+        </span>
+
+        <!-- Links profissionais e controles -->
+        <div class="d-flex align-items-center gap-3 ms-auto">
           <nav class="d-none d-md-flex gap-3" aria-label="Links profissionais">
             <a
               class="link-secondary text-decoration-none small"
               href="https://github.com/luisconcha/"
               target="_blank"
               rel="noopener noreferrer"
-              >GitHub</a
             >
+              GitHub
+            </a>
+
             <a
               class="link-secondary text-decoration-none small"
               href="https://www.linkedin.com/in/luis-alberto-concha-curay/"
               target="_blank"
               rel="noopener noreferrer"
-              >LinkedIn</a
             >
+              LinkedIn
+            </a>
           </nav>
 
           <button
