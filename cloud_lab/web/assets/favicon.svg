@@ -1,0 +1,32 @@
+
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 64 64">
+
+    <title>Cloud Lab</title>
+
+    <rect width="64"
+          height="64"
+          rx="14"
+          fill="#0b1120"/>
+
+    <g stroke-linejoin="round" stroke-width="1.5">
+
+        <path d="M32 7 L51 18 L32 29 L13 18 Z"
+              fill="#a78bfa"
+              stroke="#c4b5fd"/>
+
+        <path d="M13 22 L30 32 L30 53 L13 43 Z"
+              fill="#6d28d9"
+              stroke="#a78bfa"/>
+
+        <path d="M34 32 L51 22 L51 43 L34 53 Z"
+              fill="#2563eb"
+              stroke="#60a5fa"/>
+
+    </g>
+
+    <circle cx="51" cy="49" r="7" fill="#0b1120"/>
+
+    <circle cx="51" cy="49" r="4.5" fill="#34d399"/>
+
+</svg>

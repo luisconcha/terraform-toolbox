@@ -1,0 +1,68 @@
+# terraform: cache e dependências locais
+.terraform/
+
+# terraform: states e backups
+*.tfstate
+*.tfstate.*
+.terraform.tfstate.lock.info
+
+# terraform: planos de execução
+*.tfplan
+tfplan
+
+# terraform: configurações locais
+*.tfvars
+*.tfvars.json
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# terraform: configuração da CLI
+.terraformrc
+terraform.rc
+
+# terraform: logs de falhas
+crash.log
+crash.*.log
+
+# AWS: credenciais e configurações locais
+.aws/
+
+# variáveis de ambiente
+.env
+.env.*
+*.env
+*.env.*
+
+# chaves privadas e segredos
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+
+# editores e IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# arquivos temporários e logs
+*.tmp
+*.bak
+*.log
+.mount-test
+
+# arquivos de sistema operacional
+.DS_Store
+Thumbs.db
+
+# exemplos públicos de configuração
+!*.tfvars.example
+!*.tfvars.json.example
+!*.env.example
+!.env.example
+
+# preserva o lockfile do terraform
+!.terraform.lock.hcl
