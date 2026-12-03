@@ -222,8 +222,8 @@
               </p>
               <p>
                 Aplicação estática projetada para execução no Amazon ECS
-                Fargate, desacoplando infraestrutura (Terraform),
-                runtime(Docker/Nginx) e entrega de artefatos (Amazon S3).
+                Fargate, desacoplando infraestrutura (Terraform), runtime (ECS
+                Fargate/Nginx) e entrega de artefatos (Amazon S3).
               </p>
             </div>
 
@@ -244,8 +244,8 @@
               <a href="#operations" class="btn btn-outline-accent fw-semibold"
                 >Runbook de Deploy</a
               >
-              <span class="text-warning small ms-md-2"
-                >● Status: projeto em desenvolvimento</span
+              <span class="text-success small ms-md-2"
+                >● Status: projeto homologado</span
               >
             </div>
           </section>
@@ -307,7 +307,7 @@
                     <h3 class="h5 card-title">Docker</h3>
                     <p class="card-text text-body-secondary small">
                       Ambiente de desenvolvimento isolado com Terraform CLI e
-                      AWS CLI pré-configurados.
+                      AWS CLI pré-instalados.
                     </p>
                     <a
                       href="https://docs.docker.com/"
@@ -359,8 +359,9 @@
                   <div class="card-body">
                     <h3 class="h5 card-title">Git &amp; IaC Workflow</h3>
                     <p class="card-text text-body-secondary small">
-                      Versionamento declarativo com planos imutáveis
-                      (<code>tfplan</code>) e rastreabilidade.
+                      Versionamento da infraestrutura com Git e execução
+                      controlada por planos Terraform salvos
+                      (<code>tfplan</code>).
                     </p>
                   </div>
                 </article>
@@ -399,14 +400,14 @@
                 <div class="card h-100 bg-surface">
                   <div class="card-body">
                     <span class="badge bg-accent-soft text-accent mb-2"
-                      >ADR-02 -FinOps</span
+                      >ADR-02 - FinOps</span
                     >
                     <h3 class="h6">Subnets Públicas sem NAT Gateway</h3>
                     <p class="small text-body-secondary mb-0">
-                      A task Fargate utiliza IP público efêmero para puxar
-                      imagens e artefatos S3, eliminando o custo fixo de
-                      ~$32/mês de um NAT Gateway. O acesso de entrada permanece
-                      bloqueado ao Security Group do ALB.
+                      A task Fargate utiliza IP público efêmero para baixar
+                      imagens e artefatos S3, evitando os custos associados ao
+                      NAT Gateway. O tráfego de entrada da aplicação permanece
+                      restrito ao Security Group do ALB.
                     </p>
                   </div>
                 </div>
@@ -421,10 +422,11 @@
                       Separação entre Execution Role e Task Role
                     </h3>
                     <p class="small text-body-secondary mb-0">
-                      A <em>Execution Role</em> autoriza apenas o agente ECS a
-                      baixar imagens e gravar logs no CloudWatch, enquanto a
-                      <em>Task Role</em> concede leitura restrita ao prefixo
-                      específico no S3.
+                      A <em>Execution Role</em> autoriza o agente ECS a baixar
+                      imagens, gravar logs no CloudWatch e acessar o arquivo de
+                      configuração no S3. A <em>Task Role</em> concede aos
+                      containers da tarefa permissões de leitura restritas ao
+                      prefixo <code>web/</code>.
                     </p>
                   </div>
                 </div>
@@ -435,12 +437,14 @@
                     <span class="badge bg-accent-soft text-accent mb-2"
                       >ADR-04 - Modularidade</span
                     >
-                    <h3 class="h6">7 Módulos Independentes via Outputs</h3>
+                    <h3 class="h6">
+                      7 Módulos com Responsabilidades Definidas
+                    </h3>
                     <p class="small text-body-secondary mb-0">
                       Cada domínio (rede, segurança, storage, IAM, logs, ALB e
-                      ECS) possui ciclo de vida isolado e se comunica
-                      exclusivamente via <code>outputs</code>, facilitando reuso
-                      e testes parciais.
+                      ECS) possui responsabilidades bem definidas e interfaces
+                      de entrada e saída, facilitando manutenção, reuso e
+                      integração pelo root module.
                     </p>
                   </div>
                 </div>
@@ -530,11 +534,18 @@ variable "aws_region" {
               <li>Volume Compartilhado</li>
               <li>Container Nginx</li>
             </ol>
+            <p class="small text-body-secondary">
+              O container Nginx possui dependência explícita (
+              <code>condition = SUCCESS</code>) em relação ao container auxiliar
+              AWS CLI, iniciando somente após a preparação bem-sucedida dos
+              arquivos.
+            </p>
+
             <p class="small text-body-secondary mb-0">
-              O container Nginx possui dependência explícita (<code
-                >condition = COMPLETE</code
-              >) em relação ao container auxiliar AWS CLI, garantindo que o
-              servidor HTTP só inicie após o download completo dos arquivos.
+              Alterações nos arquivos web modificam o hash SHA-256 global da
+              aplicação, provocando uma nova revisão da Task Definition e um
+              Rolling Deployment no ECS, sem recriar a infraestrutura de rede ou
+              o ALB.
             </p>
           </section>
 
@@ -915,8 +926,11 @@ docker run -it \
                 <pre><code>terraform version
 aws --version
 
-aws sts get-caller-identity
-aws configure list</code></pre>
+# Configurar credenciais, se necessário
+aws configure
+
+aws configure list
+aws sts get-caller-identity</code></pre>
               </div>
 
               <!-- Aba 3: Terraform Deploy -->
@@ -928,17 +942,20 @@ aws configure list</code></pre>
                 tabindex="0"
               >
                 <p class="small text-body-secondary">
-                  Formatação, validação estática, geração de plano imutável e
-                  aplicação dos recursos na AWS.
+                  Preparação da configuração, validação do código, planejamento,
+                  revisão e aplicação dos recursos na AWS.
                 </p>
                 <pre><code>cd /workspace/infra
+
+cp -n ../config/vars.env.example ../config/vars.env
 
 terraform init
 terraform fmt -check -recursive
 terraform validate
 
 terraform plan -input=false -out=tfplan
-terraform apply tfplan
+terraform show -no-color tfplan
+terraform apply -input=false tfplan
 
 terraform output -raw application_url</code></pre>
               </div>
@@ -1044,6 +1061,55 @@ terraform output -raw application_url</code></pre>
 # Validar em http://localhost:8080 e encerrar:
 docker stop cloud-lab-web</code></pre>
 
+            <h3 class="h5 mt-4 mb-3">Resultados da homologação</h3>
+
+            <p class="small text-body-secondary">
+              Infraestrutura homologada na AWS (us-east-2), em dezembro de 2026.
+            </p>
+
+            <div class="row row-cols-2 row-cols-lg-4 g-3 mb-4">
+              <div class="col">
+                <div class="card h-100 bg-surface text-center p-3">
+                  <div class="fs-3 fw-bold text-accent">36/36</div>
+                  <div class="small text-body-secondary">
+                    Recursos provisionados
+                  </div>
+                </div>
+              </div>
+
+              <div class="col">
+                <div class="card h-100 bg-surface text-center p-3">
+                  <div class="fs-3 fw-bold text-accent">15/15</div>
+                  <div class="small text-body-secondary">Testes funcionais</div>
+                </div>
+              </div>
+
+              <div class="col">
+                <div class="card h-100 bg-surface text-center p-3">
+                  <div class="fs-3 fw-bold text-accent">4/4</div>
+                  <div class="small text-body-secondary">
+                    Integridade SHA-256
+                  </div>
+                </div>
+              </div>
+
+              <div class="col">
+                <div class="card h-100 bg-surface text-center p-3">
+                  <div class="fs-3 fw-bold text-accent">0</div>
+                  <div class="small text-body-secondary">
+                    Mudanças na convergência
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <p class="small text-body-secondary">
+              O ciclo de provisionamento, destruição e reprovisionamento foi
+              concluído com sucesso. A atualização incremental da aplicação
+              preservou 33 dos 36 recursos gerenciados, mantendo o endpoint do
+              ALB.
+            </p>
+
             <h3 class="h5 mt-4 mb-3">Checklist de homologação AWS</h3>
             <div class="row row-cols-1 row-cols-md-2 g-2 mb-3">
               <div class="col">
@@ -1068,12 +1134,13 @@ docker stop cloud-lab-web</code></pre>
               </div>
               <div class="col">
                 <div class="p-2 px-3 rounded border bg-surface small">
-                  -> Logs estruturados no CloudWatch
+                  -> Logs centralizados no CloudWatch
                 </div>
               </div>
               <div class="col">
                 <div class="p-2 px-3 rounded border bg-surface small">
-                  -> Convergência total (<code>terraform plan</code> sem drift)
+                  -> Convergência validada (<code>terraform plan</code> sem
+                  alterações)
                 </div>
               </div>
             </div>
@@ -1145,11 +1212,12 @@ terraform plan -input=false</code></pre>
                 >
                   <div class="accordion-body small text-body-secondary">
                     <p class="mb-0">
-                      Verifique a aba <em>Stopped reason</em> no console ECS:
-                      falhas de pull de imagem geralmente indicam falta de rota
-                      para o Internet Gateway ou ausência de IP público na
-                      subnet. Falhas no container auxiliar apontam para
-                      permissão <code>s3:GetObject</code> na Task Role.
+                      Verifique o <em>Stopped reason</em> e os logs no ECS.
+                      Falhas no download de imagens podem indicar problemas de
+                      conectividade. Para falhas no container auxiliar,
+                      verifique a conectividade com o S3 e as permissões
+                      <code>s3:ListBucket</code> e <code>s3:GetObject</code>
+                      da Task Role.
                     </p>
                   </div>
                 </div>
@@ -1175,11 +1243,10 @@ terraform plan -input=false</code></pre>
                 >
                   <div class="accordion-body small text-body-secondary">
                     <p class="mb-0">
-                      Confirme se o Security Group da task permite entrada na
-                      porta 80 vinda do Security Group do ALB e se o init
-                      container concluiu o download do
-                      <code>index.html</code> antes do timeout inicial do Target
-                      Group.
+                      Confirme as regras dos Security Groups, a porta e o
+                      caminho do Health Check. Verifique se o init container
+                      terminou com código zero e se o Nginx está em execução,
+                      respondendo corretamente às requisições HTTP.
                     </p>
                   </div>
                 </div>
@@ -1191,7 +1258,8 @@ terraform plan -input=false</code></pre>
           <section id="security" class="py-5 border-bottom">
             <h2 class="mb-2">Security &amp; FinOps</h2>
             <p class="text-body-secondary mb-4">
-              Controles de segurança aplicados em recursos AWS.
+              Controles de segurança e estratégias de otimização de custos
+              aplicados à infraestrutura AWS.
             </p>
 
             <div class="row row-cols-1 row-cols-lg-2 g-4">
@@ -1219,6 +1287,20 @@ terraform plan -input=false</code></pre>
                   </li>
                 </ul>
               </div>
+
+              <div class="col">
+                <h3 class="h5">Estratégia FinOps</h3>
+                <ul class="small text-body-secondary">
+                  <li>Uma task Fargate com 0.25 vCPU e 512 MiB de memória.</li>
+                  <li>Ausência de NAT Gateway e registry privado próprio.</li>
+                  <li>Retenção padrão de logs de sete dias.</li>
+                  <li>Provisionamento e desprovisionamento sob demanda.</li>
+                  <li>
+                    Acompanhamento do consumo real dos créditos AWS durante o
+                    período de demonstração.
+                  </li>
+                </ul>
+              </div>
             </div>
           </section>
 
@@ -1226,16 +1308,18 @@ terraform plan -input=false</code></pre>
           <section id="teardown" class="py-5 border-bottom">
             <h2 class="mb-2">Teardown</h2>
             <p class="text-body-secondary">
-              Destruição controlada da infraestrutura para zerar o consumo após
-              a validação.
+              Destruição controlada da infraestrutura para evitar custos
+              desnecessários quando o ambiente não estiver em uso.
             </p>
 
             <pre><code>terraform plan -destroy -input=false -out=destroy.tfplan
-terraform apply destroy.tfplan
+terraform show -no-color destroy.tfplan
+terraform apply -input=false destroy.tfplan
 terraform state list</code></pre>
             <p class="small text-body-secondary mb-0">
-              Confirme que nenhum recurso gerenciado permanece no state antes de
-              encerrar o container de trabalho.
+              Confirme que nenhum recurso gerenciado permanece no state e
+              verifique a ausência de recursos faturáveis remanescentes no
+              console AWS.
             </p>
           </section>
         </main>
