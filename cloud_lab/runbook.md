@@ -11,6 +11,13 @@ Guia prático de operação do **Cloud Lab**: preparação do ambiente Docker, p
 
 Os comandos desta seção rodam no **host** (Linux ou WSL2) a partir da raiz `terraform-toolbox cloud_lab`. Você só precisa de **Docker**, **Git** e uma **conta AWS**.
 
+### Clonar o repositório
+
+```bash
+git clone https://github.com/luisconcha/terraform-toolbox.git
+cd terraform-toolbox/cloud_lab
+```
+
 ### Build e inicialização do container
 
 ```bash
