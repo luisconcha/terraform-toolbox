@@ -1,3 +1,4 @@
+import logging
 import sys
 from typing import Literal
 
@@ -11,6 +12,25 @@ LOG_FORMAT = (
     "{name}:{function}:{line} | "
     "{message}"
 )
+
+
+class InterceptHandler(logging.Handler):
+    """encaminha logs convencionais para o Loguru"""
+
+    def emit(self, record: logging.LogRecord) -> None:
+        try:
+            level = logger.level(record.levelname).name
+        except ValueError:
+            level = record.levelno
+
+        logger.opt(
+            exception=record.exc_info,
+        ).log(
+            level,
+            "{} | {}",
+            record.name,
+            record.getMessage(),
+        )
 
 
 def configure_logging(
@@ -48,3 +68,13 @@ def configure_logging(
             backtrace=False,
             diagnose=False,
         )
+
+    # Integra os logs nativos do Uvicorn
+    if component == "api":
+        handler = InterceptHandler()
+
+        for name in ("uvicorn", "uvicorn.error", "uvicorn.access"):
+            uvicorn_logger = logging.getLogger(name)
+            uvicorn_logger.handlers = [handler]
+            uvicorn_logger.setLevel(settings.log_level)
+            uvicorn_logger.propagate = False
