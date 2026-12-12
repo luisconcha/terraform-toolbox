@@ -66,6 +66,7 @@ venv/
 /logs/
 /backups/
 /backend/data/
+/backend/logs/
 *.dump
 *.sql.gz
 
