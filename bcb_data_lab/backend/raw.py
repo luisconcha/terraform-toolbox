@@ -1,4 +1,6 @@
 import hashlib
+import os
+import tempfile
 from datetime import date, datetime, timezone
 from pathlib import Path
 
@@ -42,9 +44,35 @@ def persist_raw(
 
     payload_path = raw_dir / filename
 
-    # criação exclusiva impede sobrescrita de arquivos existentes
-    with payload_path.open("xb") as file:
-        file.write(payload)
+    temp_path: Path | None = None
+
+    try:
+        # grava inicialmente em um arquivo temporário
+        with tempfile.NamedTemporaryFile(
+            mode="wb",
+            dir=raw_dir,
+            prefix=".raw_",
+            suffix=".tmp",
+            delete=False,
+        ) as file:
+            temp_path = Path(file.name)
+
+            file.write(payload)
+            file.flush()
+            os.fsync(file.fileno())
+
+        # valida a integridade do conteúdo gravado
+        persisted_checksum = hashlib.sha256(temp_path.read_bytes()).hexdigest()
+
+        if persisted_checksum != checksum:
+            raise IOError("Falha na integridade do arquivo RAW.")
+
+        os.link(temp_path, payload_path)
+
+    finally:
+        # remove o temporário mesmo em caso de exceção
+        if temp_path is not None:
+            temp_path.unlink(missing_ok=True)
 
     logger.info(
         "Bronze | SGS {} | {} bytes | {}",
