@@ -42,6 +42,9 @@ class Settings(BaseSettings):
     raw_storage_type: Literal["local"]
     raw_local_path: Path
 
+    # ETL
+    etl_history_years: int = Field(ge=1, le=10)
+
     model_config = SettingsConfigDict(
         env_file=ENV_FILE,
         env_file_encoding="utf-8",
