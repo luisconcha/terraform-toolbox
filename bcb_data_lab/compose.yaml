@@ -1,0 +1,46 @@
+name: "${PROJECT_PREFIX:?Variável obrigatória}-${PROJECT_NAME:?Variável obrigatória}-${APP_ENV:?Variável obrigatória}"
+
+services:
+  # database: persistência de dados PostgreSQL
+  db:
+    image: "postgres:${POSTGRES_VERSION:?Variável obrigatória}"
+
+    ports:
+      - "127.0.0.1:${POSTGRES_HOST_PORT:?Variável obrigatória}:5432"
+
+    environment:
+      TZ: "${APP_TIMEZONE:?Variável obrigatória}"
+      POSTGRES_DB: "${POSTGRES_DB:?Variável obrigatória}"
+      POSTGRES_USER: "${POSTGRES_USER:?Variável obrigatória}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Variável obrigatória}"
+
+    command:
+      - postgres
+      - -c
+      - "shared_buffers=${POSTGRES_SHARED_BUFFERS:?Variável obrigatória}"
+      - -c
+      - "work_mem=${POSTGRES_WORK_MEM:?Variável obrigatória}"
+      - -c
+      - "maintenance_work_mem=${POSTGRES_MAINTENANCE_WORK_MEM:?Variável obrigatória}"
+      - -c
+      - "max_connections=${POSTGRES_MAX_CONNECTIONS:?Variável obrigatória}"
+
+    volumes:
+      - bcb_pgdata:/var/lib/postgresql/data
+
+    cpus: "${POSTGRES_CPUS:?Variável obrigatória}"
+    mem_limit: "${POSTGRES_MEM_LIMIT:?Variável obrigatória}"
+    memswap_limit: "${POSTGRES_MEM_LIMIT:?Variável obrigatória}"
+    pids_limit: "${POSTGRES_PIDS_LIMIT:?Variável obrigatória}"
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -h 127.0.0.1 -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  bcb_pgdata:
