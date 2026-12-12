@@ -44,6 +44,8 @@ class Settings(BaseSettings):
 
     # ETL
     etl_history_years: int = Field(ge=1, le=10)
+    etl_overlap_days: int = Field(ge=1, le=365)
+    etl_overlap_months: int = Field(ge=1, le=12)
 
     model_config = SettingsConfigDict(
         env_file=ENV_FILE,
