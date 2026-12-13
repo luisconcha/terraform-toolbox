@@ -1,7 +1,65 @@
 name: "${PROJECT_PREFIX:?Variável obrigatória}-${PROJECT_NAME:?Variável obrigatória}-${APP_ENV:?Variável obrigatória}"
 
+# -----------------------------------------
+# Configurações compartilhadas do Backend
+# -----------------------------------------
+x-backend: &backend
+  image: "${PROJECT_PREFIX}-${PROJECT_NAME}-backend:${BACKEND_VERSION}"
+
+  build:
+    context: .
+    dockerfile: Dockerfile
+    target: backend
+    args:
+      USER_UID: "${USER_UID:-1000}"
+      USER_GID: "${USER_GID:-1000}"
+
+  environment:
+    APP_ENV: "${APP_ENV}"
+    APP_TIMEZONE: "${APP_TIMEZONE}"
+    TZ: "${APP_TIMEZONE}"
+
+    # postgresql
+    POSTGRES_HOST: db
+    POSTGRES_HOST_PORT: "5432"
+    POSTGRES_DB: "${POSTGRES_DB}"
+    POSTGRES_SERVICE_USER: "${POSTGRES_SERVICE_USER}"
+    POSTGRES_SERVICE_PASSWORD: "${POSTGRES_SERVICE_PASSWORD:?Variável obrigatória}"
+
+    # logging
+    LOG_LEVEL: "${LOG_LEVEL}"
+    LOG_FILE_ENABLED: "${LOG_FILE_ENABLED}"
+    LOG_LOCAL_PATH: "${LOG_LOCAL_PATH}"
+    LOG_ROTATION_TIME: "${LOG_ROTATION_TIME}"
+    LOG_ROTATION_SIZE: "${LOG_ROTATION_SIZE}"
+    LOG_RETENTION: "${LOG_RETENTION}"
+    LOG_COMPRESSION: "${LOG_COMPRESSION}"
+
+    # BCB
+    BCB_BASE_URL: "${BCB_BASE_URL}"
+    BCB_FORMAT: "${BCB_FORMAT}"
+    BCB_CONNECT_TIMEOUT: "${BCB_CONNECT_TIMEOUT}"
+    BCB_READ_TIMEOUT: "${BCB_READ_TIMEOUT}"
+    BCB_MAX_RETRIES: "${BCB_MAX_RETRIES}"
+    BCB_RETRY_BACKOFF: "${BCB_RETRY_BACKOFF}"
+
+    # bronze
+    RAW_STORAGE_TYPE: "${RAW_STORAGE_TYPE}"
+    RAW_LOCAL_PATH: "${RAW_LOCAL_PATH}"
+
+    # ETL
+    ETL_HISTORY_YEARS: "${ETL_HISTORY_YEARS}"
+    ETL_OVERLAP_DAYS: "${ETL_OVERLAP_DAYS}"
+    ETL_OVERLAP_MONTHS: "${ETL_OVERLAP_MONTHS}"
+
+  depends_on:
+    db:
+      condition: service_healthy
+
 services:
+  # -------------------------------------------
   # database: persistência de dados PostgreSQL
+  # -------------------------------------------
   db:
     image: "postgres:${POSTGRES_VERSION:?Variável obrigatória}"
 
@@ -42,5 +100,53 @@ services:
       retries: 5
       start_period: 30s
 
+  # --------------------------------------
+  # Backend - API
+  # --------------------------------------
+  api:
+    <<: *backend
+
+    volumes:
+      - ./backend/logs:/app/backend/logs
+
+    cpus: "${API_CPUS:?Variável obrigatória}"
+    mem_limit: "${API_MEM_LIMIT:?Variável obrigatória}"
+    memswap_limit: "${API_MEM_LIMIT:?Variável obrigatória}"
+    pids_limit: "${API_PIDS_LIMIT:?Variável obrigatória}"
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/ready', timeout=5).close()"
+      interval: 10s
+      timeout: 6s
+      retries: 5
+      start_period: 30s
+
+  # --------------------------------------
+  # Backend - ETL
+  # --------------------------------------
+  etl:
+    <<: *backend
+
+    profiles:
+      - batch
+
+    command:
+      - python
+      - etl.py
+      - --mode
+      - incremental
+
+    volumes:
+      - ./backend/data/raw:/app/backend/data/raw
+      - ./backend/logs:/app/backend/logs
+
+    cpus: "${ETL_CPUS:?Variável obrigatória}"
+    mem_limit: "${ETL_MEM_LIMIT:?Variável obrigatória}"
+    memswap_limit: "${ETL_MEM_LIMIT:?Variável obrigatória}"
+    pids_limit: "${ETL_PIDS_LIMIT:?Variável obrigatória}"
 volumes:
   bcb_pgdata:

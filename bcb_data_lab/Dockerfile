@@ -1,4 +1,7 @@
-FROM ubuntu:24.04
+# --------------------------------------
+# Stage 01 - Toolbox de infraestrutura
+# --------------------------------------
+FROM ubuntu:24.04 AS toolbox
 
 LABEL org.opencontainers.image.title="BCB Data Lab - Toolbox" \
       org.opencontainers.image.description="Containerized Terraform development environment for BCB Data Lab" \
@@ -83,3 +86,62 @@ WORKDIR /workspace
 USER developer
 
 CMD ["/bin/bash"]
+
+# --------------------------------------
+# Stage 02 - Backend (API e ETL)
+# --------------------------------------
+FROM python:3.13.18-slim-trixie AS backend
+
+LABEL org.opencontainers.image.title="BCB Data Lab - Backend" \
+      org.opencontainers.image.description="FastAPI and ETL runtime for BCB Data Lab" \
+      org.opencontainers.image.authors="Luis Alberto Concha Curay"
+
+# parâmetros de build
+ARG USER_UID=1000
+ARG USER_GID=1000
+
+# instalação do UV
+COPY --from=ghcr.io/astral-sh/uv:0.13.13 /uv /uvx /usr/local/bin/
+
+# configurações do ambiente
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    UV_PYTHON_DOWNLOADS=never \
+    UV_LINK_MODE=copy \
+    UV_NO_DEV=1 \
+    UV_CACHE_DIR=/tmp/uv-cache \
+    PATH="/app/backend/.venv/bin:${PATH}" \
+    HOME=/home/developer
+
+# usuário não privilegiado
+RUN groupadd --gid "${USER_GID}" developer && \
+    useradd --create-home \
+        --uid "${USER_UID}" \
+        --gid "${USER_GID}" \
+        --shell /bin/bash \
+        developer && \
+    mkdir -p /app/backend && \
+    chown -R developer:"${USER_GID}" /app
+
+WORKDIR /app/backend
+
+USER developer
+
+# instalação das dependências de runtime
+COPY --chown=developer:developer \
+    backend/.python-version \
+    backend/pyproject.toml \
+    backend/uv.lock \
+    ./
+
+RUN uv sync --locked --no-dev --no-cache
+
+# código fonte do backend
+COPY --chown=developer:developer backend/*.py ./
+
+# diretórios de execução
+RUN mkdir -p data/raw logs
+
+EXPOSE 8000
+
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]

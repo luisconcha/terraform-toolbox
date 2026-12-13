@@ -1,7 +1,21 @@
-
 # exclui todos os arquivos do contexto de build
 **
 
-# permite somente os artefatos necessários ao build
+# artefatos de construção
 !Dockerfile
 !.dockerignore
+
+# --------------------------------------
+# Stage 02 - Backend (API e ETL)
+# --------------------------------------
+
+# permite acesso ao diretório backend
+!backend/
+
+# dependências e versão do Python
+!backend/.python-version
+!backend/pyproject.toml
+!backend/uv.lock
+
+# código fonte do backend
+!backend/*.py
