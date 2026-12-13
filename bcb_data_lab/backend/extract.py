@@ -2,6 +2,7 @@ import math
 import time
 from datetime import date, datetime, timezone
 from email.utils import parsedate_to_datetime
+from json import JSONDecodeError
 from zoneinfo import ZoneInfo
 
 import httpx
@@ -57,7 +58,8 @@ def extract_series(
     end_date: date,
 ) -> httpx.Response:
     """Extrai uma série temporal do SGS/BCB para um intervalo de datas com retry
-    Retorna `httpx.Response` bruto para preservar o payload o payload original na Bronze
+
+    Retorna `httpx.Response` bruto para preservar o payload original na Bronze
     e facilitar auditoria e rastreabilidade de requisição
     """
 
@@ -102,27 +104,71 @@ def extract_series(
             httpx.NetworkError,
             httpx.HTTPStatusError,
         ) as exc:
+            error_type = type(exc).__name__
+
+            status_code = response.status_code if response is not None else None
+
+            retry_after = (
+                response.headers.get("Retry-After") if response is not None else None
+            )
+
             if isinstance(exc, httpx.HTTPStatusError):
                 if exc.response.status_code not in RETRYABLE_STATUS:
+                    logger.error(
+                        "SGS {} | tentativa {} | falha não recuperável | "
+                        "{} | HTTP {}",
+                        series_code,
+                        attempt + 1,
+                        error_type,
+                        status_code,
+                    )
+
                     raise
 
             if attempt == settings.bcb_max_retries:
+                logger.error(
+                    "SGS {} | tentativa {} | retries esgotados | "
+                    "{} | HTTP {} | Retry-After={!r}",
+                    series_code,
+                    attempt + 1,
+                    error_type,
+                    status_code,
+                    retry_after,
+                )
+
                 raise
 
             backoff = settings.bcb_retry_backoff * 2**attempt
             delay = retry_delay(response, backoff)
 
             logger.warning(
-                "SGS {} | tentativa {} falhou | retry em {:.1f}s",
+                "SGS {} | tentativa {} falhou | {} | HTTP {} | "
+                "Retry-After={!r} | retry em {:.1f}s",
                 series_code,
                 attempt + 1,
+                error_type,
+                status_code,
+                retry_after,
                 delay,
             )
 
             time.sleep(delay)
             continue
 
-        payload = response.json()
+        try:
+            payload = response.json()
+
+        except (JSONDecodeError, UnicodeDecodeError):
+            logger.error(
+                "SGS {} | resposta JSON inválida | HTTP {} | "
+                "Content-Type={!r} | {} bytes",
+                series_code,
+                response.status_code,
+                response.headers.get("Content-Type"),
+                len(response.content),
+            )
+
+            raise
 
         if not isinstance(payload, list):
             raise ValueError("Resposta SGS fora do formato esperado.")
