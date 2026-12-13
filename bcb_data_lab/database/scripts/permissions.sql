@@ -34,6 +34,12 @@ GRANT SELECT, INSERT, UPDATE
 ON public.observations
 TO :"service_user";
 
+-- leitura das views Gold
+GRANT SELECT
+ON public.vw_latest_indicators,
+   public.vw_indicator_history
+TO :"service_user";
+
 -- proteger o histórico das migrations
 REVOKE ALL ON public.flyway_schema_history
 FROM :"service_user";
