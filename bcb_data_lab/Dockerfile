@@ -145,3 +145,21 @@ RUN mkdir -p data/raw logs
 EXPOSE 8000
 
 CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+
+
+# --------------------------------------
+# Stage 03 - Web (Nginx e Frontend)
+# --------------------------------------
+FROM nginx:1.28-alpine AS web
+
+LABEL org.opencontainers.image.title="BCB Data Lab - Web" \
+      org.opencontainers.image.description="Frontend and reverse proxy for BCB Data Lab" \
+      org.opencontainers.image.authors="Luis Alberto Concha Curay"
+
+# configuração do Nginx
+COPY web/nginx.conf /etc/nginx/conf.d/default.conf
+
+# arquivos estáticos do frontend
+COPY web/public/ /usr/share/nginx/html/
+
+EXPOSE 80

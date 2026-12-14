@@ -1,0 +1,4 @@
+services:
+  web:
+    volumes:
+      - ./web/public:/usr/share/nginx/html:ro
