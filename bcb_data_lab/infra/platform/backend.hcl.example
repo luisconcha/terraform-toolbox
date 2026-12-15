@@ -1,0 +1,10 @@
+# configuração do backend remoto S3
+
+bucket = "lacc-bcb-data-lab-tfstate-ACCOUNT_ID-us-east-2"
+key    = "bcb-data-lab/http/platform/terraform.tfstate"
+region = "us-east-2"
+
+# segurança e controle de concorrência
+
+encrypt      = true
+use_lockfile = true

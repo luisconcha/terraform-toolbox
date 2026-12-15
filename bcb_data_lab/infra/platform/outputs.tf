@@ -1,0 +1,28 @@
+#------------------------------
+# rede
+#------------------------------
+
+output "vpc_id" {
+  description = "Identificador da VPC"
+  value       = module.network.vpc_id
+}
+
+output "public_subnet_ids" {
+  description = "Identificadores das subnets publicas"
+  value       = module.network.public_subnet_ids
+}
+
+output "private_subnet_ids" {
+  description = "Identificadores das subnets privadas"
+  value       = module.network.private_subnet_ids
+}
+
+output "isolated_subnet_ids" {
+  description = "Identificadores das subnets isoladas"
+  value       = module.network.isolated_subnet_ids
+}
+
+output "s3_prefix_list_id" {
+  description = "Identificador da prefix list do endpoint S3"
+  value       = module.network.s3_prefix_list_id
+}
