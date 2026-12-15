@@ -1,0 +1,9 @@
+# identificação do projeto
+
+prefix       = "lacc"
+project_name = "bcb-data-lab"
+environment  = "dev"
+
+# configuração AWS
+
+aws_region = "us-east-2"
