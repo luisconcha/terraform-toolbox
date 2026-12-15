@@ -16,6 +16,7 @@ destroy.tfplan
 # terraform: configurações locais
 *.tfvars
 *.tfvars.json
+backend.hcl
 override.tf
 override.tf.json
 *_override.tf
@@ -44,6 +45,9 @@ crash.*.log
 *.p12
 *.pfx
 secrets/
+
+# permite o módulo Terraform de gerenciamento de segredos
+!/infra/modules/secrets/
 
 # python: cache e arquivos compilados
 __pycache__/
@@ -91,6 +95,7 @@ Thumbs.db
 !*.tfvars.json.example
 !*.env.example
 !.env.example
+!backend.hcl.example
 
 # preserva os lockfiles
 !.terraform.lock.hcl
