@@ -13,4 +13,9 @@ locals {
 
   # configuração do armazenamento
   bronze_bucket_name = "${local.name_prefix}-bronze-${local.account_id}-${var.aws_region}"
+
+  # Nomenclatura dos recursos ECS e Scheduler
+  ecs_cluster_name     = "${local.name_prefix}-cluster"
+  etl_task_family      = "${local.name_prefix}-etl"
+  scheduler_group_name = "${local.name_prefix}-scheduler-group"
 }

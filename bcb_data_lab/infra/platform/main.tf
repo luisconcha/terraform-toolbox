@@ -71,3 +71,22 @@ module "secrets" {
   name_prefix        = local.name_prefix
   secret_name_suffix = var.secret_name_suffix
 }
+
+#--------------------------------------
+# IAM
+#--------------------------------------
+module "iam" {
+  source = "../modules/iam"
+
+  name_prefix          = local.name_prefix
+  account_id           = local.account_id
+  aws_region           = var.aws_region
+  aws_partition        = data.aws_partition.current.partition
+  api_secret_arn       = module.secrets.api_secret_arn
+  etl_secret_arn       = module.secrets.etl_secret_arn
+  db_master_secret_arn = module.database.db_master_secret_arn
+  bronze_bucket_arn    = module.storage.bucket_arn
+  ecs_cluster_name     = local.ecs_cluster_name
+  etl_task_family      = local.etl_task_family
+  scheduler_group_name = local.scheduler_group_name
+}

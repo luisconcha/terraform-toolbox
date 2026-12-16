@@ -134,3 +134,31 @@ output "api_secret_arn" {
   description = "ARN do segredo da aplicacao API"
   value       = module.secrets.api_secret_arn
 }
+
+#--------------------------------------
+# IAM
+#--------------------------------------
+output "web_execution_role_arn" {
+  description = "ARN da Execution Role da aplicacao Web"
+  value       = module.iam.web_execution_role_arn
+}
+
+output "etl_execution_role_arn" {
+  description = "ARN da Execution Role da aplicacao ETL"
+  value       = module.iam.etl_execution_role_arn
+}
+
+output "migration_execution_role_arn" {
+  description = "ARN da Execution Role da aplicacao Migration"
+  value       = module.iam.migration_execution_role_arn
+}
+
+output "etl_task_role_arn" {
+  description = "ARN da Task Role da aplicacao ETL"
+  value       = module.iam.etl_task_role_arn
+}
+
+output "scheduler_role_arn" {
+  description = "ARN da Role do EventBridge Scheduler"
+  value       = module.iam.scheduler_role_arn
+}
