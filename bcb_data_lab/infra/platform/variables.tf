@@ -130,3 +130,48 @@ variable "allowed_ipv4_cidr" {
   type        = string
   nullable    = false
 }
+
+#--------------------------------------
+# configuração do RDS PostgreSQL
+#--------------------------------------
+variable "db_engine_version" {
+  description = "Versao do engine PostgreSQL"
+  type        = string
+  default     = "17.12"
+  nullable    = false
+}
+
+variable "db_instance_class" {
+  description = "Classe da instancia RDS"
+  type        = string
+  default     = "db.t4g.micro"
+  nullable    = false
+}
+
+variable "db_allocated_storage" {
+  description = "Capacidade de armazenamento do RDS em GiB"
+  type        = number
+  default     = 20
+  nullable    = false
+}
+
+variable "db_name" {
+  description = "Nome inicial do banco de dados PostgreSQL"
+  type        = string
+  default     = "bcb_data"
+  nullable    = false
+}
+
+variable "db_master_username" {
+  description = "Nome do usuario administrativo do PostgreSQL"
+  type        = string
+  default     = "db_admin"
+  nullable    = false
+}
+
+variable "db_backup_retention_period" {
+  description = "Periodo de retencao dos backups automaticos em dias"
+  type        = number
+  default     = 1
+  nullable    = false
+}

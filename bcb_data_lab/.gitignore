@@ -13,6 +13,9 @@
 tfplan
 destroy.tfplan
 
+# terraform: relatorio temporario do plano
+tfplan.txt
+
 # terraform: configurações locais
 *.tfvars
 *.tfvars.json

@@ -83,3 +83,41 @@ output "rds_security_group_id" {
   description = "ID do Security Group do RDS"
   value       = module.security.rds_security_group_id
 }
+
+#--------------------------------------
+# outputs do módulo de banco de dados
+#--------------------------------------
+output "db_instance_id" {
+  description = "Identificador da instancia RDS"
+  value       = module.database.db_instance_id
+}
+
+output "db_instance_arn" {
+  description = "ARN da instancia RDS"
+  value       = module.database.db_instance_arn
+}
+
+output "db_address" {
+  description = "Endereco DNS da instancia RDS"
+  value       = module.database.db_address
+}
+
+output "db_port" {
+  description = "Porta de conexao do PostgreSQL"
+  value       = module.database.db_port
+}
+
+output "db_name" {
+  description = "Nome do banco de dados PostgreSQL"
+  value       = module.database.db_name
+}
+
+output "db_master_username" {
+  description = "Nome do usuario administrativo do PostgreSQL"
+  value       = module.database.db_master_username
+}
+
+output "db_master_secret_arn" {
+  description = "ARN do segredo administrativo gerenciado pelo RDS"
+  value       = module.database.db_master_secret_arn
+}

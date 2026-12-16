@@ -44,3 +44,20 @@ module "security" {
   vpc_id            = module.network.vpc_id
   allowed_ipv4_cidr = var.allowed_ipv4_cidr
 }
+
+#---------------------------
+# módulo de banco de dados
+#---------------------------
+module "database" {
+  source = "../modules/database"
+
+  name_prefix                = local.name_prefix
+  isolated_subnet_ids        = module.network.isolated_subnet_ids
+  rds_security_group_id      = module.security.rds_security_group_id
+  db_engine_version          = var.db_engine_version
+  db_instance_class          = var.db_instance_class
+  db_allocated_storage       = var.db_allocated_storage
+  db_name                    = var.db_name
+  db_master_username         = var.db_master_username
+  db_backup_retention_period = var.db_backup_retention_period
+}
