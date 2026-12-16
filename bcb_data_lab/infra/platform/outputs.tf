@@ -40,3 +40,17 @@ output "bronze_bucket_arn" {
   description = "ARN do bucket S3 da camada Bronze"
   value       = module.storage.bucket_arn
 }
+
+#---------------------------
+# logs
+#---------------------------
+
+output "log_group_name" {
+  description = "Nome do CloudWatch Log Group"
+  value       = module.logging.log_group_name
+}
+
+output "log_group_arn" {
+  description = "ARN do CloudWatch Log Group"
+  value       = module.logging.log_group_arn
+}

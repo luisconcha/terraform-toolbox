@@ -110,3 +110,14 @@ variable "noncurrent_version_retention_days" {
   default     = 7
   nullable    = false
 }
+
+#--------------------------------------
+# configuração de logs
+#--------------------------------------
+
+variable "log_retention_in_days" {
+  description = "Periodo de retencao dos logs do CloudWatch em dias"
+  type        = number
+  default     = 7
+  nullable    = false
+}

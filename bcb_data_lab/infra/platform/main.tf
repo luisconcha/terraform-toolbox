@@ -23,3 +23,13 @@ module "storage" {
   raw_retention_days                = var.raw_retention_days
   noncurrent_version_retention_days = var.noncurrent_version_retention_days
 }
+
+#---------------------------
+# módulo de logs
+#---------------------------
+module "logging" {
+  source = "../modules/logging"
+
+  name_prefix       = local.name_prefix
+  retention_in_days = var.log_retention_in_days
+}
