@@ -54,3 +54,32 @@ output "log_group_arn" {
   description = "ARN do CloudWatch Log Group"
   value       = module.logging.log_group_arn
 }
+
+#---------------------------
+# segurança
+#---------------------------
+
+output "alb_security_group_id" {
+  description = "ID do Security Group do ALB"
+  value       = module.security.alb_security_group_id
+}
+
+output "web_security_group_id" {
+  description = "ID do Security Group da task Web API"
+  value       = module.security.web_security_group_id
+}
+
+output "etl_security_group_id" {
+  description = "ID do Security Group da task ETL"
+  value       = module.security.etl_security_group_id
+}
+
+output "migration_security_group_id" {
+  description = "ID do Security Group da task Migration"
+  value       = module.security.migration_security_group_id
+}
+
+output "rds_security_group_id" {
+  description = "ID do Security Group do RDS"
+  value       = module.security.rds_security_group_id
+}

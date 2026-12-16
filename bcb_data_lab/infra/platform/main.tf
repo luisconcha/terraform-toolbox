@@ -33,3 +33,14 @@ module "logging" {
   name_prefix       = local.name_prefix
   retention_in_days = var.log_retention_in_days
 }
+
+#---------------------------
+# módulo de segurança
+#---------------------------
+module "security" {
+  source = "../modules/security"
+
+  name_prefix       = local.name_prefix
+  vpc_id            = module.network.vpc_id
+  allowed_ipv4_cidr = var.allowed_ipv4_cidr
+}

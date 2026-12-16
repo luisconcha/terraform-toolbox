@@ -25,3 +25,15 @@ availability_zones    = ["us-east-2a", "us-east-2b"]
 raw_retention_days                = 30
 noncurrent_version_retention_days = 7
 log_retention_in_days             = 7
+
+#--------------------------------------
+# configuração de segurança
+# IPv4 público autorizado a acessar o ALB
+# Formato esperado: 203.0.113.10/32
+# O endereço 203.0.113.10 pertence ao bloco 203.0.113.0/24,
+# denominado TEST-NET-3, reservado pela RFC 5737
+# para exemplos e documentação técnica.
+# Informe seu IPv4 público no terraform.tfvars local.
+#--------------------------------------
+
+allowed_ipv4_cidr = "[IP_ADDRESS]"

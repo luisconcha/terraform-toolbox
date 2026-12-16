@@ -121,3 +121,12 @@ variable "log_retention_in_days" {
   default     = 7
   nullable    = false
 }
+
+#--------------------------------------
+# configuração de segurança
+#--------------------------------------
+variable "allowed_ipv4_cidr" {
+  description = "CIDR IPv4 autorizado a acessar o ALB"
+  type        = string
+  nullable    = false
+}
