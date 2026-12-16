@@ -47,3 +47,13 @@ db_allocated_storage       = 20
 db_name                    = "bcb_data"
 db_master_username         = "db_admin"
 db_backup_retention_period = 1
+
+#--------------------------------------
+# secrets manager
+#--------------------------------------
+
+# Durante o desenvolvimento, utilizar sufixos como "-01", "-02", "-03"
+# para evitar conflitos com nomes de segredos em processo de exclusão.
+# Incrementar o sufixo após concluir o desprovisionamento de cada ciclo.
+# No deploy definitivo, utilizar uma string vazia ("").
+secret_name_suffix = ""

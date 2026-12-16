@@ -61,3 +61,13 @@ module "database" {
   db_master_username         = var.db_master_username
   db_backup_retention_period = var.db_backup_retention_period
 }
+
+#---------------------------
+# módulo de segredos
+#---------------------------
+module "secrets" {
+  source = "../modules/secrets"
+
+  name_prefix        = local.name_prefix
+  secret_name_suffix = var.secret_name_suffix
+}

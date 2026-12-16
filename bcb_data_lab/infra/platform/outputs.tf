@@ -121,3 +121,16 @@ output "db_master_secret_arn" {
   description = "ARN do segredo administrativo gerenciado pelo RDS"
   value       = module.database.db_master_secret_arn
 }
+
+#--------------------------------------
+# secrets manager
+#--------------------------------------
+output "etl_secret_arn" {
+  description = "ARN do segredo da aplicacao ETL"
+  value       = module.secrets.etl_secret_arn
+}
+
+output "api_secret_arn" {
+  description = "ARN do segredo da aplicacao API"
+  value       = module.secrets.api_secret_arn
+}

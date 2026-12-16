@@ -175,3 +175,17 @@ variable "db_backup_retention_period" {
   default     = 1
   nullable    = false
 }
+
+#--------------------------------------
+# secrets manager
+#--------------------------------------
+
+# Durante o desenvolvimento, utilizar sufixos como "-01", "-02"
+# para evitar conflitos com nomes de segredos em processo de exclusão
+# No deploy definitivo, utilizar uma string vazia.
+variable "secret_name_suffix" {
+  description = "Sufixo opcional para a nomenclatura dos segredos"
+  type        = string
+  default     = ""
+  nullable    = false
+}
