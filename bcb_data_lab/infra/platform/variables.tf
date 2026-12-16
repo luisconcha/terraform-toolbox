@@ -92,3 +92,21 @@ variable "availability_zones" {
   default     = ["us-east-2a", "us-east-2b"]
   nullable    = false
 }
+
+#--------------------------------------
+# configuração de armazenamento
+#--------------------------------------
+
+variable "raw_retention_days" {
+  description = "Periodo de retencao dos dados RAW em dias"
+  type        = number
+  default     = 30
+  nullable    = false
+}
+
+variable "noncurrent_version_retention_days" {
+  description = "Periodo de retencao das versoes anteriores em dias"
+  type        = number
+  default     = 7
+  nullable    = false
+}

@@ -26,3 +26,17 @@ output "s3_prefix_list_id" {
   description = "Identificador da prefix list do endpoint S3"
   value       = module.network.s3_prefix_list_id
 }
+
+#---------------------------
+# armazenamento
+#---------------------------
+
+output "bronze_bucket_name" {
+  description = "Nome do bucket S3 da camada Bronze"
+  value       = module.storage.bucket_name
+}
+
+output "bronze_bucket_arn" {
+  description = "ARN do bucket S3 da camada Bronze"
+  value       = module.storage.bucket_arn
+}

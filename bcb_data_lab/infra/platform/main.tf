@@ -12,3 +12,14 @@ module "network" {
   isolated_subnet_cidrs = var.isolated_subnet_cidrs
   availability_zones    = var.availability_zones
 }
+
+#---------------------------
+# módulo de armazenamento
+#---------------------------
+module "storage" {
+  source = "../modules/storage"
+
+  bucket_name                       = local.bronze_bucket_name
+  raw_retention_days                = var.raw_retention_days
+  noncurrent_version_retention_days = var.noncurrent_version_retention_days
+}
