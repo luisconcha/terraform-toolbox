@@ -52,8 +52,19 @@ db_backup_retention_period = 1
 # secrets manager
 #--------------------------------------
 
-# Durante o desenvolvimento, utilizar sufixos como "-01", "-02", "-03"
-# para evitar conflitos com nomes de segredos em processo de exclusão.
-# Incrementar o sufixo após concluir o desprovisionamento de cada ciclo.
+# Durante o desenvolvimento, utilizar inicialmente o sufixo "-01" no
+# terraform.tfvars local.
+# Reutilizar o mesmo sufixo nos ciclos de provisionamento.
+# Incrementar para "-02", "-03" etc. somente em caso de conflito com
+# nomes de segredos em processo de exclusão.
 # No deploy definitivo, utilizar uma string vazia ("").
+
 secret_name_suffix = ""
+
+#--------------------------------------
+# configuração do Application Load Balancer
+#--------------------------------------
+
+alb_port          = 80
+container_port    = 80
+health_check_path = "/api/ready"

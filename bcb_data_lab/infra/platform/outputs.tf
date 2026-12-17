@@ -162,3 +162,27 @@ output "scheduler_role_arn" {
   description = "ARN da Role do EventBridge Scheduler"
   value       = module.iam.scheduler_role_arn
 }
+
+#--------------------------------------
+# Application Load Balancer
+#--------------------------------------
+
+output "alb_arn" {
+  description = "ARN do Application Load Balancer"
+  value       = module.alb.alb_arn
+}
+
+output "alb_dns_name" {
+  description = "Nome DNS publico do Application Load Balancer"
+  value       = module.alb.alb_dns_name
+}
+
+output "target_group_arn" {
+  description = "ARN do Target Group da aplicacao"
+  value       = module.alb.target_group_arn
+}
+
+output "listener_arn" {
+  description = "ARN do Listener HTTP"
+  value       = module.alb.listener_arn
+}

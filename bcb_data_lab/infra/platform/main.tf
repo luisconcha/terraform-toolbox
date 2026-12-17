@@ -73,7 +73,7 @@ module "secrets" {
 }
 
 #--------------------------------------
-# IAM
+# módulo IAM
 #--------------------------------------
 module "iam" {
   source = "../modules/iam"
@@ -89,4 +89,19 @@ module "iam" {
   ecs_cluster_name     = local.ecs_cluster_name
   etl_task_family      = local.etl_task_family
   scheduler_group_name = local.scheduler_group_name
+}
+
+#--------------------------------------
+# módulo de Application Load Balancer
+#--------------------------------------
+module "alb" {
+  source = "../modules/alb"
+
+  name_prefix           = local.name_prefix
+  vpc_id                = module.network.vpc_id
+  public_subnet_ids     = module.network.public_subnet_ids
+  alb_security_group_id = module.security.alb_security_group_id
+  alb_port              = var.alb_port
+  container_port        = var.container_port
+  health_check_path     = var.health_check_path
 }

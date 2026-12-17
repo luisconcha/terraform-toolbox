@@ -189,3 +189,28 @@ variable "secret_name_suffix" {
   default     = ""
   nullable    = false
 }
+
+#------------------------------------------
+# configuração do Application Load Balancer
+#-----------------------------------------
+
+variable "alb_port" {
+  description = "Porta de entrada do Application Load Balancer"
+  type        = number
+  default     = 80
+  nullable    = false
+}
+
+variable "container_port" {
+  description = "Porta utilizada pelo container da aplicacao"
+  type        = number
+  default     = 80
+  nullable    = false
+}
+
+variable "health_check_path" {
+  description = "Caminho HTTP utilizado na verificacao de saude"
+  type        = string
+  default     = "/api/ready"
+  nullable    = false
+}
