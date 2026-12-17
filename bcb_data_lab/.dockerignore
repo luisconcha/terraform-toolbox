@@ -31,6 +31,7 @@ web/**
 
 # configuração do Nginx
 !web/nginx.conf
+!web/nginx.aws.conf
 
 # arquivos públicos
 !web/public/
@@ -51,3 +52,22 @@ web/public/js/**
 !web/public/assets/
 web/public/assets/**
 !web/public/assets/*.svg
+
+# -----------------------------------------
+# Stage 04 - Migration (PostgreSQL e Flyway)
+# ----------------------------------------
+
+# permite acesso controlado ao diretório database
+!database/
+database/**
+
+# scripts administrativos AWS
+!database/scripts/
+database/scripts/**
+!database/scripts/*.aws.sql
+!database/scripts/setup.aws.sh
+
+# migrations Flyway
+!database/migrations/
+database/migrations/**
+!database/migrations/*.sql

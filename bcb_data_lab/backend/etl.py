@@ -6,6 +6,7 @@ from zoneinfo import ZoneInfo
 import httpx
 import pandas as pd
 import psycopg
+from botocore.exceptions import BotoCoreError, ClientError
 from loguru import logger
 
 from database import get_db_connection
@@ -175,6 +176,8 @@ def run_etl(
             except (
                 httpx.HTTPError,
                 psycopg.Error,
+                BotoCoreError,
+                ClientError,
                 OSError,
                 ValueError,
             ) as exc:

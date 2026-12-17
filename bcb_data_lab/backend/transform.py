@@ -3,13 +3,33 @@ from datetime import date
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
+import boto3
 import pandas as pd
 from loguru import logger
 
 
-def read_raw(raw_path: Path) -> list:
-    """lê e valida a estrutura do arquivo Bronze"""
-    payload = json.loads(raw_path.read_bytes())
+def read_raw(raw_path: Path | str) -> list:
+    """lê e valida a estrutura dos dados Bronze"""
+
+    # leitura no Amazon S3
+    if isinstance(raw_path, str):
+        bucket, key = raw_path.removeprefix("s3://").split("/", 1)
+
+        s3 = boto3.client("s3")
+
+        response = s3.get_object(
+            Bucket=bucket,
+            Key=key,
+        )
+
+        with response["Body"] as body:
+            content = body.read()
+
+    # leitura no filesystem local
+    else:
+        content = raw_path.read_bytes()
+
+    payload = json.loads(content)
 
     if not isinstance(payload, list):
         raise ValueError("Estrutura inválida do payload Bronze")
@@ -17,7 +37,7 @@ def read_raw(raw_path: Path) -> list:
     logger.info(
         "Bronze | {} observações recuperadas | {}",
         len(payload),
-        raw_path.name,
+        raw_path,
     )
 
     return payload

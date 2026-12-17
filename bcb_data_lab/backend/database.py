@@ -18,6 +18,8 @@ def get_db_connection(
         dbname=settings.postgres_db,
         user=settings.postgres_service_user,
         password=settings.postgres_service_password.get_secret_value(),
+        sslmode=settings.postgres_sslmode,
+        sslrootcert=settings.postgres_sslrootcert,
         connect_timeout=10,
         row_factory=dict_row,
     ) as conn:

@@ -1,9 +1,11 @@
+import base64
 import hashlib
 import os
 import tempfile
 from datetime import date, datetime, timezone
 from pathlib import Path
 
+import boto3
 import httpx
 from loguru import logger
 
@@ -17,7 +19,7 @@ def persist_raw(
     start_date: date,
     end_date: date,
     extracted_at: datetime,
-) -> Path:
+) -> Path | str:
     """persiste o conteúdo original da resposta SGS na camada Bronze"""
 
     if extracted_at.utcoffset() is None:
@@ -28,6 +30,45 @@ def persist_raw(
     payload = response.content
     checksum = hashlib.sha256(payload).hexdigest()
 
+    filename = (
+        f"{start_date:%Y%m%d}_" f"{end_date:%Y%m%d}_" f"{extracted_at:%H%M%S%f}.json"
+    )
+
+    # persistência Bronze no Amazon S3
+    if settings.raw_storage_type == "s3":
+        if not settings.raw_s3_bucket:
+            raise ValueError("Bucket S3 não configurado.")
+
+        object_key = (
+            f"data/raw/sgs/{series_code}/"
+            f"{extracted_at.date().isoformat()}/{filename}"
+        )
+
+        s3 = boto3.client("s3")
+
+        s3.put_object(
+            Bucket=settings.raw_s3_bucket,
+            Key=object_key,
+            Body=payload,
+            ContentType="application/json",
+            ChecksumSHA256=base64.b64encode(bytes.fromhex(checksum)).decode("ascii"),
+            IfNoneMatch="*",
+        )
+
+        raw_uri = f"s3://{settings.raw_s3_bucket}/{object_key}"
+
+        logger.info(
+            "Bronze | SGS {} | {} bytes | {}",
+            series_code,
+            len(payload),
+            raw_uri,
+        )
+
+        logger.debug("SHA-256: {}", checksum)
+
+        return raw_uri
+
+    # persistência Bronze no filesystem local
     raw_dir = (
         BACKEND_DIR
         / settings.raw_local_path
@@ -37,10 +78,6 @@ def persist_raw(
     )
 
     raw_dir.mkdir(parents=True, exist_ok=True)
-
-    filename = (
-        f"{start_date:%Y%m%d}_" f"{end_date:%Y%m%d}_" f"{extracted_at:%H%M%S%f}.json"
-    )
 
     payload_path = raw_dir / filename
 

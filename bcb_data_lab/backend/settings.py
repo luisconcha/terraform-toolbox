@@ -20,6 +20,8 @@ class Settings(BaseSettings):
     postgres_db: str
     postgres_service_user: str
     postgres_service_password: SecretStr = Field(min_length=1)
+    postgres_sslmode: Literal["disable", "prefer", "require", "verify-full"] = "prefer"
+    postgres_sslrootcert: Path | None = None
 
     # Logging
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
@@ -39,8 +41,9 @@ class Settings(BaseSettings):
     bcb_retry_backoff: float = Field(gt=0)
 
     # Bronze
-    raw_storage_type: Literal["local"]
+    raw_storage_type: Literal["local", "s3"]
     raw_local_path: Path
+    raw_s3_bucket: str | None = None
 
     # ETL
     etl_history_years: int = Field(ge=1, le=10)
