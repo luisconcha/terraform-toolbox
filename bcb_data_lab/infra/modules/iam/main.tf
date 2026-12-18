@@ -156,9 +156,14 @@ resource "aws_iam_role_policy" "migration_execution" {
     Version = "2012-10-17"
 
     Statement = [{
-      Effect   = "Allow"
-      Action   = "secretsmanager:GetSecretValue"
-      Resource = var.db_master_secret_arn
+      Effect = "Allow"
+      Action = "secretsmanager:GetSecretValue"
+
+      Resource = [
+        var.db_master_secret_arn,
+        var.etl_secret_arn,
+        var.api_secret_arn
+      ]
     }]
   })
 }

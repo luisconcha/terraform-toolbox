@@ -214,3 +214,55 @@ variable "health_check_path" {
   default     = "/api/ready"
   nullable    = false
 }
+
+#--------------------------------------
+# Configuração do ECS
+#--------------------------------------
+variable "backend_image_tag" {
+  description = "Tag da imagem Backend no ECR"
+  type        = string
+  nullable    = false
+}
+
+variable "web_image_tag" {
+  description = "Tag da imagem Web no ECR"
+  type        = string
+  nullable    = false
+}
+
+variable "migration_image_tag" {
+  description = "Tag da imagem Migration no ECR"
+  type        = string
+  nullable    = false
+}
+
+variable "web_desired_count" {
+  description = "Quantidade desejada de tasks Web"
+  type        = number
+  default     = 0
+  nullable    = false
+}
+
+#--------------------------------------
+# Configuração do Scheduler
+#--------------------------------------
+variable "schedule_expression" {
+  description = "ETL schedule expression"
+  type        = string
+  default     = "cron(0 6 * * ? *)"
+  nullable    = false
+}
+
+variable "schedule_timezone" {
+  description = "ETL schedule timezone"
+  type        = string
+  default     = "America/Sao_Paulo"
+  nullable    = false
+}
+
+variable "schedule_enabled" {
+  description = "Enable ETL schedule"
+  type        = bool
+  default     = false
+  nullable    = false
+}

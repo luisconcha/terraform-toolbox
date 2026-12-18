@@ -186,3 +186,74 @@ output "listener_arn" {
   description = "ARN do Listener HTTP"
   value       = module.alb.listener_arn
 }
+
+#----------------------------------
+# ECS
+#----------------------------------
+output "ecs_cluster_id" {
+  description = "Identificador do cluster ECS"
+  value       = module.ecs.cluster_id
+}
+
+output "ecs_cluster_arn" {
+  description = "ARN do cluster ECS"
+  value       = module.ecs.cluster_arn
+}
+
+output "ecs_cluster_name" {
+  description = "Nome do cluster ECS"
+  value       = module.ecs.cluster_name
+}
+
+output "migration_task_definition_arn" {
+  description = "ARN da Task Definition de Migration"
+  value       = module.ecs.migration_task_definition_arn
+}
+
+output "etl_task_definition_arn" {
+  description = "ARN da Task Definition do ETL"
+  value       = module.ecs.etl_task_definition_arn
+}
+
+output "web_task_definition_arn" {
+  description = "ARN da Task Definition da aplicacao Web"
+  value       = module.ecs.web_task_definition_arn
+}
+
+output "web_service_id" {
+  description = "Identificador do ECS Service Web"
+  value       = module.ecs.web_service_id
+}
+
+output "web_service_name" {
+  description = "Nome do ECS Service Web"
+  value       = module.ecs.web_service_name
+}
+
+#----------------------------------
+#  EventBridge Scheduler
+#----------------------------------
+output "schedule_group_name" {
+  description = "Scheduler group name"
+  value       = module.scheduler.schedule_group_name
+}
+
+output "schedule_group_arn" {
+  description = "Scheduler group ARN"
+  value       = module.scheduler.schedule_group_arn
+}
+
+output "schedule_name" {
+  description = "ETL schedule name"
+  value       = module.scheduler.schedule_name
+}
+
+output "schedule_arn" {
+  description = "ETL schedule ARN"
+  value       = module.scheduler.schedule_arn
+}
+
+output "schedule_state" {
+  description = "ETL schedule state"
+  value       = module.scheduler.schedule_state
+}

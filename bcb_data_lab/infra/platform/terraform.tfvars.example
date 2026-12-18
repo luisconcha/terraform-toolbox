@@ -68,3 +68,21 @@ secret_name_suffix = ""
 alb_port          = 80
 container_port    = 80
 health_check_path = "/api/ready"
+
+#--------------------------------------
+# configuração do ECS
+#--------------------------------------
+
+backend_image_tag   = "1.0.0-aws"
+web_image_tag       = "1.0.0-aws"
+migration_image_tag = "1.0.0-aws"
+
+# ativar somente após Migration e ETL histórico
+web_desired_count = 0
+
+#--------------------------------------
+# EventBridge Scheduler
+#--------------------------------------
+schedule_expression = "cron(0 6 * * ? *)"
+schedule_timezone   = "America/Sao_Paulo"
+schedule_enabled    = false
