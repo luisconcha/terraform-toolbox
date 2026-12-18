@@ -1,0 +1,100 @@
+#--------------------------------------
+# identificação do projeto
+#--------------------------------------
+
+prefix       = "lacc"
+project_name = "bcb-data-lab"
+environment  = "dev"
+
+# configuração AWS
+
+aws_region = "us-east-2"
+
+# configuração de rede
+
+vpc_cidr              = "10.0.0.0/16"
+public_subnet_cidrs   = ["10.0.1.0/24", "10.0.2.0/24"]
+private_subnet_cidrs  = ["10.0.11.0/24", "10.0.12.0/24"]
+isolated_subnet_cidrs = ["10.0.21.0/24", "10.0.22.0/24"]
+availability_zones    = ["us-east-2a", "us-east-2b"]
+
+#--------------------------------------
+# configuração de armazenamento e logs
+#--------------------------------------
+
+raw_retention_days                = 30
+noncurrent_version_retention_days = 7
+log_retention_in_days             = 7
+
+#--------------------------------------
+# configuração de segurança
+# IPv4 público autorizado a acessar o ALB
+# Formato esperado: 203.0.113.10/32
+# O endereço 203.0.113.10 pertence ao bloco 203.0.113.0/24,
+# denominado TEST-NET-3, reservado pela RFC 5737
+# para exemplos e documentação técnica.
+# Informe seu IPv4 público no terraform.tfvars local.
+#--------------------------------------
+
+allowed_ipv4_cidr = "[IP_ADDRESS]"
+
+#--------------------------------------
+# configuração do RDS PostgreSQL
+#--------------------------------------
+db_engine_version          = "17.12"
+db_instance_class          = "db.t4g.micro"
+db_allocated_storage       = 20
+db_name                    = "bcb_data"
+db_master_username         = "db_admin"
+db_backup_retention_period = 1
+
+#--------------------------------------
+# secrets manager
+#--------------------------------------
+
+# Durante o desenvolvimento, utilizar inicialmente o sufixo "-01" no
+# terraform.tfvars local.
+# Reutilizar o mesmo sufixo nos ciclos de provisionamento.
+# Incrementar para "-02", "-03" etc. somente em caso de conflito com
+# nomes de segredos em processo de exclusão.
+# No deploy definitivo, utilizar uma string vazia ("").
+
+secret_name_suffix = ""
+
+#--------------------------------------
+# configuração do Application Load Balancer
+#--------------------------------------
+
+alb_http_port     = 80
+alb_https_port    = 443
+container_port    = 80
+health_check_path = "/api/ready"
+
+#--------------------------------------
+# AWS WAF
+#--------------------------------------
+
+waf_rate_limit = 500
+
+#--------------------------------------
+# configuração do ECS
+#--------------------------------------
+
+backend_image_tag   = "1.0.0-aws"
+web_image_tag       = "1.0.0-aws"
+migration_image_tag = "1.0.0-aws"
+
+# ativar somente após Migration e ETL histórico
+web_desired_count = 0
+
+#--------------------------------------
+# EventBridge Scheduler
+#--------------------------------------
+schedule_expression = "cron(0 6 * * ? *)"
+schedule_timezone   = "America/Sao_Paulo"
+schedule_enabled    = false
+
+#--------------------------------------
+# AWS Certificate Manager
+#--------------------------------------
+domain_name = "bcb-data-lab.example.com"

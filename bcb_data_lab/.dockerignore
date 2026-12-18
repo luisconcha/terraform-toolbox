@@ -1,0 +1,73 @@
+# exclui todos os arquivos do contexto de build
+**
+
+# artefatos de construção
+!Dockerfile
+!.dockerignore
+
+# --------------------------------------
+# Stage 02 - Backend (API e ETL)
+# --------------------------------------
+
+# permite acesso controlado ao diretório backend
+!backend/
+backend/**
+
+# dependências e versão do Python
+!backend/.python-version
+!backend/pyproject.toml
+!backend/uv.lock
+
+# código fonte do backend
+!backend/*.py
+
+# --------------------------------------
+# Stage 03 - Web (Nginx e Frontend)
+# --------------------------------------
+
+# permite acesso controlado ao diretório web
+!web/
+web/**
+
+# configuração do Nginx
+!web/nginx.conf
+!web/nginx.aws.conf
+
+# arquivos públicos
+!web/public/
+web/public/**
+!web/public/index.html
+
+# estilos
+!web/public/css/
+web/public/css/**
+!web/public/css/*.css
+
+# módulos JavaScript
+!web/public/js/
+web/public/js/**
+!web/public/js/*.js
+
+# identidade visual
+!web/public/assets/
+web/public/assets/**
+!web/public/assets/*.svg
+
+# -----------------------------------------
+# Stage 04 - Migration (PostgreSQL e Flyway)
+# ----------------------------------------
+
+# permite acesso controlado ao diretório database
+!database/
+database/**
+
+# scripts administrativos AWS
+!database/scripts/
+database/scripts/**
+!database/scripts/*.aws.sql
+!database/scripts/setup.aws.sh
+
+# migrations Flyway
+!database/migrations/
+database/migrations/**
+!database/migrations/*.sql

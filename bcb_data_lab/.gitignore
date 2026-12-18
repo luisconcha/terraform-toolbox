@@ -1,0 +1,103 @@
+
+# terraform: cache e dependências locais
+.terraform/
+
+# terraform: states e backups
+*.tfstate
+*.tfstate.*
+.terraform.tfstate.lock.info
+
+# terraform: planos de execução e relatórios temporários
+*.tfplan
+*.tfplan.*
+tfplan
+tfplan.*
+tfplan-*
+
+# terraform: configurações locais
+*.tfvars
+*.tfvars.json
+backend.hcl
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# terraform: configuração da CLI
+.terraformrc
+terraform.rc
+
+# terraform: logs de falhas
+crash.log
+crash.*.log
+
+# AWS: credenciais e configurações locais
+.aws/
+
+# variáveis de ambiente
+.env
+.env.*
+*.env
+*.env.*
+
+# chaves privadas e segredos
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+
+# permite o módulo Terraform de gerenciamento de segredos
+!/infra/modules/secrets/
+
+# python: cache e arquivos compilados
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# python: ambientes virtuais
+.venv/
+venv/
+
+# python: ferramentas de desenvolvimento
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# engenharia de dados: arquivos de runtime
+/data/
+/logs/
+/backups/
+/backend/data/
+/backend/logs/
+*.dump
+*.sql.gz
+
+# editores e IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# arquivos temporários e logs
+*.tmp
+*.bak
+*.log
+.mount-test
+
+# arquivos de sistema operacional
+.DS_Store
+Thumbs.db
+
+# exemplos públicos de configuração
+!*.tfvars.example
+!*.tfvars.json.example
+!*.env.example
+!.env.example
+!backend.hcl.example
+
+# preserva os lockfiles
+!.terraform.lock.hcl
+!uv.lock
