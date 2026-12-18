@@ -16,10 +16,11 @@ Cada diretório representa um projeto independente, documentado e validado de po
 
 ## Catálogo de Projetos
 
-| Projeto                                | Cloud / Stack                                             | Arquitetura & Objetivo                                                                                    |   Status    |
-| :------------------------------------- | :-------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------- | :---------: |
-| **[Cloud Lab](./cloud_lab/README.md)** | AWS - Terraform - ECS Fargate - ALB - S3 - Docker - Nginx | Provisionamento modular com padrão _Init Container_ e deploy automatizado via detecção de hash `SHA-256`. | Homologado  |
-| _Em breve_                             | -----------                                               | -----------                                                                                               | _Planejado_ |
+| Projeto                                      | Cloud / Stack                                                     | Arquitetura & Objetivo                                                                                                                                                                       |   Status    |
+| :------------------------------------------- | :---------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------: |
+| **[Cloud Lab](./cloud_lab/README.md)**       | AWS - Terraform - ECS Fargate - ALB - S3 - Docker - Nginx         | Provisionamento modular com padrão _Init Container_ e deploy automatizado via detecção de hash `SHA-256`.                                                                                    | Homologado  |
+| **[BCB Data Lab](./bcb_data_lab/README.md)** | AWS - Terraform - Docker - Python - PostgreSQL - FastAPI - Vue.js | Pipeline ETL de indicadores econômicos do Banco Central, arquitetura Bronze, Silver e Gold, infraestrutura modular, processamento automatizado e disponibilização via API e dashboard HTTPS. | Homologado  |
+| _Em breve_                                   | -----------                                                       | -----------                                                                                                                                                                                  | _Planejado_ |
 
 ---
 
