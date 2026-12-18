@@ -22,9 +22,21 @@ variable "alb_security_group_id" {
   nullable    = false
 }
 
-variable "alb_port" {
-  description = "Porta de entrada do Application Load Balancer"
+variable "alb_http_port" {
+  description = "Porta HTTP do Application Load Balancer"
   type        = number
+  nullable    = false
+}
+
+variable "alb_https_port" {
+  description = "Porta HTTPS do Application Load Balancer"
+  type        = number
+  nullable    = false
+}
+
+variable "certificate_arn" {
+  description = "ARN do certificado TLS emitido pelo ACM"
+  type        = string
   nullable    = false
 }
 

@@ -101,9 +101,22 @@ module "alb" {
   vpc_id                = module.network.vpc_id
   public_subnet_ids     = module.network.public_subnet_ids
   alb_security_group_id = module.security.alb_security_group_id
-  alb_port              = var.alb_port
+  alb_http_port         = var.alb_http_port
+  alb_https_port        = var.alb_https_port
+  certificate_arn       = module.acm.certificate_arn
   container_port        = var.container_port
   health_check_path     = var.health_check_path
+}
+
+#------------------------------------
+# Web Application Firewall
+#------------------------------------
+module "waf" {
+  source = "../modules/waf"
+
+  name_prefix = local.name_prefix
+  alb_arn     = module.alb.alb_arn
+  rate_limit  = var.waf_rate_limit
 }
 
 #--------------------------------------
@@ -184,4 +197,14 @@ module "scheduler" {
   schedule_enabled        = var.schedule_enabled
 
   depends_on = [module.iam]
+}
+
+#----------------------------------
+# Certificado TLS
+#----------------------------------
+module "acm" {
+  source = "../modules/acm"
+
+  name_prefix = local.name_prefix
+  domain_name = var.domain_name
 }

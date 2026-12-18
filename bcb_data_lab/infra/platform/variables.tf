@@ -194,10 +194,17 @@ variable "secret_name_suffix" {
 # configuração do Application Load Balancer
 #-----------------------------------------
 
-variable "alb_port" {
-  description = "Porta de entrada do Application Load Balancer"
+variable "alb_http_port" {
+  description = "Porta HTTP do Application Load Balancer"
   type        = number
   default     = 80
+  nullable    = false
+}
+
+variable "alb_https_port" {
+  description = "Porta HTTPS do Application Load Balancer"
+  type        = number
+  default     = 443
   nullable    = false
 }
 
@@ -264,5 +271,24 @@ variable "schedule_enabled" {
   description = "Enable ETL schedule"
   type        = bool
   default     = false
+  nullable    = false
+}
+
+#------------------------------------------------
+# Certificado TLS
+#------------------------------------------------
+variable "domain_name" {
+  description = "Nome do dominio utilizado no certificado TLS"
+  type        = string
+  nullable    = false
+}
+
+#------------------------------------------------
+# Web ACL do Web Application Firewall (WAF)
+#------------------------------------------------
+variable "waf_rate_limit" {
+  description = "Limite de requisicoes por IP em uma janela de 300 segundos"
+  type        = number
+  default     = 500
   nullable    = false
 }

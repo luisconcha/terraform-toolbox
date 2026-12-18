@@ -47,12 +47,33 @@ resource "aws_lb_target_group" "main" {
 }
 
 #--------------------------------------
-# Listener HTTP
+# Listener HTTP - Redirecionamento
 #--------------------------------------
 resource "aws_lb_listener" "http" {
   load_balancer_arn = aws_lb.main.arn
-  port              = var.alb_port
+  port              = var.alb_http_port
   protocol          = "HTTP"
+
+  default_action {
+    type = "redirect"
+
+    redirect {
+      port        = tostring(var.alb_https_port)
+      protocol    = "HTTPS"
+      status_code = "HTTP_301"
+    }
+  }
+}
+
+#--------------------------------------
+# Listener HTTPS
+#--------------------------------------
+resource "aws_lb_listener" "https" {
+  load_balancer_arn = aws_lb.main.arn
+  port              = var.alb_https_port
+  protocol          = "HTTPS"
+  ssl_policy        = "ELBSecurityPolicy-TLS13-1-2-2021-06"
+  certificate_arn   = var.certificate_arn
 
   default_action {
     type             = "forward"

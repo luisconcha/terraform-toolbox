@@ -182,10 +182,34 @@ output "target_group_arn" {
   value       = module.alb.target_group_arn
 }
 
-output "listener_arn" {
+output "http_listener_arn" {
   description = "ARN do Listener HTTP"
-  value       = module.alb.listener_arn
+  value       = module.alb.http_listener_arn
 }
+
+output "https_listener_arn" {
+  description = "ARN do Listener HTTPS"
+  value       = module.alb.https_listener_arn
+}
+
+#----------------------------------
+# Web Application Firewall (WAF)
+#----------------------------------
+output "web_acl_arn" {
+  description = "ARN da Web ACL"
+  value       = module.waf.web_acl_arn
+}
+
+output "web_acl_id" {
+  description = "Identificador da Web ACL"
+  value       = module.waf.web_acl_id
+}
+
+output "web_acl_name" {
+  description = "Nome da Web ACL"
+  value       = module.waf.web_acl_name
+}
+
 
 #----------------------------------
 # ECS
@@ -256,4 +280,18 @@ output "schedule_arn" {
 output "schedule_state" {
   description = "ETL schedule state"
   value       = module.scheduler.schedule_state
+}
+
+#----------------------------------
+#  ACM
+#----------------------------------
+
+output "certificate_arn" {
+  description = "ARN do certificado ACM"
+  value       = module.acm.certificate_arn
+}
+
+output "domain_validation_options" {
+  description = "Registros DNS necessarios para validar o certificado"
+  value       = module.acm.domain_validation_options
 }
