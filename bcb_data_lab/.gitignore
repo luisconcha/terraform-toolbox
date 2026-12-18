@@ -7,14 +7,12 @@
 *.tfstate.*
 .terraform.tfstate.lock.info
 
-# terraform: planos de execução
+# terraform: planos de execução e relatórios temporários
 *.tfplan
 *.tfplan.*
 tfplan
-destroy.tfplan
-
-# terraform: relatorio temporario do plano
-tfplan.txt
+tfplan.*
+tfplan-*
 
 # terraform: configurações locais
 *.tfvars
