@@ -67,7 +67,7 @@ def readiness() -> dict[str, str]:
 @app.get("/api/indicators/latest", tags=["Indicators"])
 def latest_indicators() -> list[dict]:
     """Recupera a última observação disponível de cada indicador"""
-    query = """ 
+    query = """
         SELECT
             series_code,
             series_key,
