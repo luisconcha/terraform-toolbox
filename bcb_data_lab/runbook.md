@@ -192,13 +192,16 @@ done
 
 Revisar `prefix`, `project_name`, `environment` e `aws_region` em ambos os módulos. Não versionar tfvars.
 
-**WSL2:** obter IPv4 público atual.
+**WSL2:** para acesso restrito, obter IPv4 público atual.
 
 ```bash
 PUBLIC_IP=$(curl -4fsS https://checkip.amazonaws.com) && echo "${PUBLIC_IP}/32"
 ```
 
-**Platform - terraform.tfvars:** substituir domínio e IP ilustrativos; conferir tags.
+**Platform - terraform.tfvars:** substituir domínio e configurar o modo de acesso ao ALB; conferir tags.
+
+- Acesso restrito: IPv4 público atual com máscara `/32`.
+- Acesso público: `0.0.0.0/0`, após revisão dos controles de segurança, WAF e potenciais custos adicionais.
 
 ```hcl
 domain_name         = "bcb-data-lab.example.com"
@@ -210,7 +213,9 @@ web_image_tag       = "1.0.0-aws"
 migration_image_tag = "1.0.0-aws"
 ```
 
-Não usar `0.0.0.0/0`. Web só após Migration/ETL; Scheduler só após homologação Web.
+Utilizar `0.0.0.0/0` somente quando o acesso público ao ALB for intencional e autorizado. Preservar o isolamento dos workloads e do banco de dados.
+
+Web só após Migration/ETL; Scheduler só após homologação Web.
 
 ### Procedimento Terraform reutilizável
 
