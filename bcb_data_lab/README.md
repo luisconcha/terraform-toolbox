@@ -82,7 +82,7 @@ bcb_data_lab/
 
 - **Portabilidade:** Dockerfile multi-stage e ambientes isolados, permitindo execução local e na AWS sem instalar dependências diretamente na máquina.
 - **Integridade dos dados:** preservação do payload original na Bronze, cargas idempotentes, migrations versionadas e separação das camadas de processamento e consumo.
-- **Segurança em profundidade:** workloads em subnets privadas, banco em subnets isoladas, HTTPS com ACM, AWS WAF, acesso restrito por IPv4, credenciais no Secrets Manager e permissões IAM segregadas.
+- **Segurança em profundidade:** workloads em subnets privadas, banco em subnets isoladas, HTTPS com ACM, AWS WAF, acesso ao ALB parametrizável (restrito por IPv4 ou público), credenciais no Secrets Manager e permissões IAM segregadas.
 - **Infraestrutura reproduzível:** backend Terraform remoto no S3 com criptografia, versionamento e state locking, mantendo Registry e Platform independentes.
 - **Custo consciente:** ETL sob demanda, uma única task Web/API, RDS Single-AZ e um NAT Gateway. A infraestrutura é dimensionada para laboratório e deve ser destruída após os testes.
 
