@@ -18,8 +18,11 @@ variable "allowed_ipv4_cidr" {
   validation {
     condition = (
       can(cidrnetmask(var.allowed_ipv4_cidr)) &&
-      endswith(var.allowed_ipv4_cidr, "/32")
+      (
+        endswith(var.allowed_ipv4_cidr, "/32") ||
+        var.allowed_ipv4_cidr == "0.0.0.0/0"
+      )
     )
-    error_message = "Informe um CIDR IPv4 válido com máscara /32."
+    error_message = "Informe um CIDR IPv4 válido com máscara /32 ou 0.0.0.0/0 para acesso público."
   }
 }

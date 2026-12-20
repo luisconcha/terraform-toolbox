@@ -27,13 +27,22 @@ noncurrent_version_retention_days = 7
 log_retention_in_days             = 7
 
 #--------------------------------------
-# configuração de segurança
-# IPv4 público autorizado a acessar o ALB
-# Formato esperado: 203.0.113.10/32
+# Configuração de segurança
+# CIDR IPv4 autorizado a acessar o ALB.
+#
+# Modos de acesso:
+# 203.0.113.10/32 - acesso restrito a um IPv4.
+# 0.0.0.0/0      - acesso público IPv4.
+#
 # O endereço 203.0.113.10 pertence ao bloco 203.0.113.0/24,
 # denominado TEST-NET-3, reservado pela RFC 5737
 # para exemplos e documentação técnica.
-# Informe seu IPv4 público no terraform.tfvars local.
+#
+# Para acesso restrito, informe seu IPv4 público atual.
+# Para acesso público, revise os controles de segurança,
+# a proteção do WAF e os potenciais custos adicionais.
+#
+# Configure o valor desejado no terraform.tfvars local.
 #--------------------------------------
 
 allowed_ipv4_cidr = "[IP_ADDRESS]"
