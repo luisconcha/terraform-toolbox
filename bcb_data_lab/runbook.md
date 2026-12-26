@@ -190,7 +190,7 @@ for module in registry platform; do
 done
 ```
 
-Revisar `prefix`, `project_name`, `environment` e `aws_region` em ambos os módulos. Não versionar tfvars.
+Revisar `prefix`, `project_name`, `environment` e `aws_region` em ambos os módulos. Não versionar tfvars. Em um novo provisionamento após destroy, recriar os dois CNAMEs nas etapas 7 e 8, usando os outputs atuais do Terraform.
 
 **WSL2:** para acesso restrito, obter IPv4 público atual.
 
@@ -325,7 +325,7 @@ terraform apply tfplan-acm
 terraform output -json domain_validation_options
 ```
 
-**Cloudflare - DNS → Records:** CNAME 1 de validação ACM: Type=`resource_record_type`, Name=`resource_record_name`, Target=`resource_record_value`, DNS only, TTL Auto. Evitar duplicação do sufixo da zona.
+**Cloudflare - DNS -> Records:** CNAME 1 de validação ACM: Type=`resource_record_type`, Name=`resource_record_name`, Target=`resource_record_value`, DNS only, TTL Auto. Criar novamente o registro após destroy, utilizando os valores atuais do certificado. Evitar duplicação do sufixo da zona.
 
 **PowerShell:** substituir os placeholders pelo nome do registro e servidor DNS autoritativo da zona.
 
@@ -355,7 +355,7 @@ terraform output -raw alb_dns_name
 
 Esperado: 80 recursos gerenciados, Web 0 e Scheduler desativado.
 
-**Cloudflare:** CNAME 2 de acesso: Name=subdomínio de `domain_name`, Target=`alb_dns_name`, DNS only, TTL Auto. Atualizar destino a cada novo ALB; não alterar outros registros ou SSL global.
+**Cloudflare:** CNAME 2 de acesso: Name=subdomínio de `domain_name`, Target=`alb_dns_name`, DNS only, TTL Auto. Criar novamente o registro após destroy ou atualizar o destino a cada novo ALB; não alterar outros registros ou SSL global.
 
 **PowerShell:** `nslookup -type=CNAME DOMINIO SERVIDOR_DNS_AUTORITATIVO` (substituir valores). Esperado: destino ALB.
 
@@ -414,7 +414,7 @@ terraform output private_subnet_ids
 terraform output migration_security_group_id
 ```
 
-**Console AWS - ECS → Clusters → Tasks → Run new task:** cluster e VPC dos outputs, FARGATE, LATEST, família/revisão atual da Migration, uma task, ambas as subnets privadas, SG Migration, Public IP Disabled, sem overrides. Aguardar encerramento.
+**Console AWS - ECS -> Clusters -> Tasks -> Run new task:** cluster e VPC dos outputs, FARGATE, LATEST, família/revisão atual da Migration, uma task, ambas as subnets privadas, SG Migration, Public IP Disabled, sem overrides. Aguardar encerramento.
 
 ### Validação reutilizável de tasks
 
@@ -547,11 +547,23 @@ Laboratório: um NAT, RDS Single-AZ, hardening de imagens/aplicação pendente; 
 
 ## 16. Destroy e limpeza do ambiente
 
-**Somente com autorização explícita. Ordem: Platform → Registry.** Preservar backend remoto.
+**Somente com autorização explícita. Ordem: Platform -> Registry.** Preservar backend remoto.
 
 ### Interromper workloads e preparar dados
 
-**Toolbox - `/workspace/infra/platform`:** confirmar identidade, região e `backend.hcl`. Alterar tfvars: `web_desired_count=0`, `schedule_enabled=false`; executar ciclo da seção 5 com autorização. Validar seções 12 e 14: Desired/Running/Pending 0, Scheduler DISABLED. Não iniciar novas tasks.
+**Toolbox - `/workspace/infra/platform`:** confirmar diretório, identidade, região, configuração do backend remoto e workspace esperado. Conferir a chave Platform e a inicialização do backend conforme seção 5; o conteúdo de `backend.hcl` isoladamente não comprova o backend ativo.
+
+```bash
+pwd
+aws sts get-caller-identity
+echo "$AWS_REGION"
+cat backend.hcl
+terraform workspace show
+grep -nE '^[[:space:]]*(web_desired_count|schedule_enabled)[[:space:]]*=' terraform.tfvars
+terraform console
+```
+
+No console Terraform, consultar separadamente `var.web_desired_count` e `var.schedule_enabled`; sair com `exit`. Usar os mesmos parâmetros e contexto do plan. Se os valores efetivos não forem `0` e `false`, ajustar tfvars e verificar novamente. Executar ciclo da seção 5 com autorização se houver mudanças; não aplicar plano vazio. Validar seções 12 e 14: Desired/Running/Pending 0, Scheduler DISABLED. Não iniciar novas tasks.
 
 ```bash
 ECS_CLUSTER=$(terraform output -raw ecs_cluster_name)
@@ -563,13 +575,15 @@ echo "$BRONZE_BUCKET"
 
 Confirmar nenhuma task ativa ou em encerramento; tasks históricas STOPPED podem aparecer (consultar lastStatus via describe-tasks). Decidir retenção de PostgreSQL, RAW, logs, snapshots e evidências antes de destruir. RDS sem snapshot final: preservar dados necessários previamente.
 
-**Console S3:** após autorização de descarte, selecionar somente bucket Bronze, usar Empty, remover objetos, versões e delete markers. Não excluir bucket nem tocar no backend.
+**Console S3:** após autorização de descarte, selecionar somente bucket Bronze, usar Empty (Vazio, no Console em português), remover objetos, versões e delete markers. Não excluir bucket nem tocar no backend.
 
 ```bash
 aws s3api list-object-versions --bucket "$BRONZE_BUCKET"
+aws s3api list-objects-v2 --bucket "$BRONZE_BUCKET"
+aws s3api list-multipart-uploads --bucket "$BRONZE_BUCKET"
 ```
 
-Esperado: sem versões e delete markers.
+Esperado: sem versões, delete markers, objetos atuais ou uploads multipart pendentes. Campos de listas podem estar ausentes quando vazios. Se houver resíduos, investigar e tratar somente após autorização; não prosseguir enquanto o Bronze não estiver vazio.
 
 ### Destruir Platform e Registry
 
@@ -587,18 +601,51 @@ Referência: 80 destroy, sem add/change. Revisar integralmente, excluir possibil
 ```bash
 cd /workspace/infra/registry
 cat backend.hcl
+terraform workspace show
 terraform output repository_names
 ```
 
+Confirmar backend Registry, com chave distinta da Platform, e os três nomes retornados antes de excluir imagens.
+
 **Console ECR:** após autorização de descarte, abrir os três repositórios do laboratório e excluir todas as imagens. Não excluir os repositórios. Preservar imagens Docker locais.
+
+**Toolbox - Registry:** validar cada repositório com os nomes retornados pelo output e a região configurada (exemplo abaixo para o laboratório de referência).
+
+```bash
+for repo in lacc-bcb-data-lab-{backend,migration,web}; do
+    echo "=== $repo ==="
+    aws ecr list-images --repository-name "$repo" --region us-east-2 --output json
+done
+```
+
+Esperado: `imageIds: []` nos três repositórios, sem erros de consulta. Adaptar nomes e região ao ambiente efetivo.
 
 **Toolbox - Registry:** repetir plan -destroy e revisão acima (referência 6 destroy). Após autorização específica, aplicar plano salvo e confirmar state vazio. Se repositórios já tiverem sido removidos manualmente, revisar plano atualizado com refresh e reconciliar mediante apply autorizado; não usar state rm para simular limpeza.
 
 ### Limpeza final
 
-**Cloudflare:** após autorização, remover CNAME de acesso ao ALB destruído; avaliar preservar CNAME ACM para futura emissão. Não alterar DNS de terceiros ou SSL global.
+**Cloudflare:** após autorização, remover os dois CNAMEs exclusivos do laboratório: acesso ao ALB destruído e validação ACM do certificado excluído. Confirmar ausência de ambos. Recriar nas seções 7 e 8 em novo provisionamento. Não alterar DNS de terceiros ou SSL global.
 
-**Console AWS:** conferir resíduos exclusivos do laboratório: ECS, ALB, NAT, EIP, ENI, VPC, RDS/snapshots/backups, Bronze, ECR, CloudWatch, Scheduler, ACM, WAF, Secrets e IAM. Segredos em recuperação podem impedir reutilização de nomes; não forçar exclusão indiscriminada. Conferir faturamento residual com atraso.
+**Console AWS:** auditar os recursos exclusivos do laboratório na região configurada (IAM é global). Preservar recursos padrão, compartilhados e de outros projetos.
+
+| Serviço         | Verificação pós-destroy                                                                                                                 |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| EC2/VPC/ELB     | ALB, NAT, EIP, ENI, VPC, sub-redes e grupos de segurança exclusivos ausentes. NAT em `Deleted` pode permanecer temporariamente visível. |
+| ECS             | Cluster, serviços, tasks e definições ativas ausentes. Conferir revisões `INACTIVE` das famílias Web, Migration e ETL.                  |
+| Scheduler       | Agendamento e grupo exclusivos ausentes; preservar `default`.                                                                           |
+| RDS             | Instâncias, snapshots e backups automatizados (região atual, replicados e retidos) ausentes conforme decisão de retenção.               |
+| S3              | Bronze ausente; backend remoto preservado.                                                                                              |
+| ECR             | Três repositórios exclusivos ausentes.                                                                                                  |
+| CloudWatch      | Grupo de logs e eventuais alarmes exclusivos ausentes. Métricas históricas podem permanecer visíveis.                                   |
+| ACM/WAF         | Certificado e Web ACL exclusivos ausentes; conferir região e escopo.                                                                    |
+| Secrets Manager | Conferir segredos ativos e programados para exclusão.                                                                                   |
+| IAM             | Conferir funções e políticas personalizadas exclusivas; preservar funções vinculadas a serviços e identidades compartilhadas.           |
+
+**ECS:** revisões inativas não geram cobrança de Fargate por sua existência. Após autorização específica, excluir somente revisões históricas exclusivas do laboratório; não alterar outras famílias. A exclusão é assíncrona (`DELETE_IN_PROGRESS`); conferir conclusão posteriormente e registrar pendências.
+
+**Secrets Manager:** segredos em recuperação podem impedir reutilização de nomes; não forçar exclusão indiscriminada. Para incluir segredos programados para exclusão na auditoria, consultar `aws secretsmanager list-secrets --include-planned-deletion` na região correta, sem recuperar valores.
+
+**FinOps:** conferir Cost Explorer após atualização dos dados de faturamento, distinguindo consumo anterior ao destroy, custos residuais e custos intencionais do backend remoto. Registrar pendências e evidências sanitizadas; não presumir custo zero apenas por states vazios.
 
 **Toolbox - `/workspace`:** remover apenas planos e relatórios temporários.
 
@@ -613,4 +660,4 @@ git status
 
 Preservar backend e versões de states, `.terraform.lock.hcl`, imagens locais, configurações protegidas, código e evidências sanitizadas. Remoção do backend exige operação e autorização independentes.
 
-Encerrar somente após confirmar states sem recursos gerenciados, DNS tratado, dados conforme decisão de retenção e ausência de recursos faturáveis inesperados.
+Encerrar somente após confirmar states sem recursos gerenciados, DNS tratado, dados conforme decisão de retenção e ausência de recursos faturáveis inesperados. Registrar e acompanhar pendências administrativas e de faturamento até sua confirmação; não declarar verificações pendentes como concluídas.
